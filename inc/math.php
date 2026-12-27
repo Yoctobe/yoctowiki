@@ -18,7 +18,12 @@ function yw_tex_clean( $s ) {
 	$s = str_replace( array( '\left{', '\right}', "\xc2\xa0" ), array( '\left\{', '\right\}', ' ' ), $s );
 	// Commands that Microsoft Word writes and LaTeX does not know.
 	$s = preg_replace( array( '/\\\\funcapply(?![a-z])\s*/', '/\\\\hairsp([A-Za-z]+)/', '/\\\\hairsp(?![A-Za-z])/', '/\\\\(left|right)\s*\\\\parallel(?![a-z])/' ), array( ' ', '\\\\,\\\\operatorname{$1}', '\\\\,', '\\\\$1\\\\|' ), $s );
-	return trim( preg_replace( '/\s+/', ' ', $s ) );
+	$s = trim( preg_replace( '/\s+/', ' ', $s ) );
+	// Rows of a matrix or an aligned block whose double backslash was cut to one.
+	if ( false === strpos( $s, '\\\\' ) && preg_match( '/\\\\begin\{(?:aligned|align|array|cases|[bpvBV]?matrix|gathered)\*?\}/', $s ) ) {
+		$s = preg_replace( '/(?<=[\s}\d])\\\\ (?=\S)/', '\\\\\\\\ ', $s );
+	}
+	return $s;
 }
 
 /** Is the text between two dollar signs a formula, or just two prices in one sentence? */

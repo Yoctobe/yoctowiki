@@ -8,7 +8,7 @@
 .pc{position:relative;display:flex;flex-direction:column;margin:0;background:var(--bg);border:1px solid var(--rule);border-radius:16px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
 .pc:hover{border-color:var(--accent);box-shadow:0 10px 28px rgba(0,12,42,.1)}
 .pc-m{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--panel);padding:1.1rem 1.1rem 0}
-.pc-m img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:8px 8px 0 0;box-shadow:0 0 0 1px rgba(0,12,42,.08),0 8px 24px rgba(0,12,42,.14);transition:transform .35s cubic-bezier(.2,.7,.2,1);background:#fff}
+.pc-m img{display:block;width:100%;height:100%;object-fit:cover;object-position:left top;border-radius:8px 8px 0 0;box-shadow:0 0 0 1px rgba(0,12,42,.08),0 8px 24px rgba(0,12,42,.14);transition:transform .35s cubic-bezier(.2,.7,.2,1);background:#fff}
 .pc:hover .pc-m img{transform:translateY(-.35rem)}
 .pc-none{display:grid;place-items:center;padding:0;font-size:4rem;font-weight:700;color:var(--faint)}
 .pc-b{display:flex;flex-direction:column;flex:1;padding:1.25rem 1.35rem 1.4rem}

@@ -135,6 +135,13 @@ add_action( 'wp_head', function () {
 	}
 }, 6 );
 
+/* Yoast names the page "Portfolio Archive". */
+foreach ( array( 'wpseo_title', 'wpseo_opengraph_title' ) as $yw_hook ) {
+	add_filter( $yw_hook, function ( $t ) {
+		return is_post_type_archive( 'portfolio' ) ? str_replace( yw_t( 'Portfolio' ) . ' Archive', yw_t( 'Portfolio' ), (string) $t ) : $t;
+	} );
+}
+
 /* ---------- Reading a project ---------- */
 function yw_pf( $key, $post = null ) {
 	return trim( (string) get_post_meta( get_post( $post )->ID, 'yw_pf_' . $key, true ) );
