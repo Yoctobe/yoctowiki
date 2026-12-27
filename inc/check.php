@@ -15,15 +15,13 @@ function yw_check_steps() {
 	foreach ( array_keys( get_plugins() ) as $f ) {
 		$s[] = array( 'plugin:' . $f, 'plugin ' . ( strpos( $f, '/' ) ? dirname( $f ) : $f ) );
 	}
-	foreach ( array_keys( wp_get_themes() ) as $t ) {
-		$s[] = array( 'theme:' . $t, 'theme ' . $t );
-	}
+	$s[] = array( 'themes', 'themes' );
 	return $s;
 }
 
 function yw_check_run( $step ) {
 	list( $name, $arg ) = array_pad( explode( ':', $step, 2 ), 2, '' );
-	$all                = array( 'accounts', 'updates', 'core', 'places', 'server', 'content', 'google', 'tasks', 'plugin', 'theme' );
+	$all                = array( 'accounts', 'updates', 'core', 'places', 'server', 'content', 'google', 'tasks', 'plugin', 'themes' );
 	return in_array( $name, $all, true ) ? call_user_func( 'yw_check_' . $name, $arg ) : array();
 }
 
@@ -196,6 +194,7 @@ function yw_check_places() {
 	$up  = wp_get_upload_dir();
 	$bad = array();
 	$inf = array();
+	$old = array();
 	foreach ( yw_check_files( $up['basedir'], yw_check_php_re() ) as $f ) {
 		$p = $up['basedir'] . '/' . $f;
 		$n = filesize( $p );
@@ -204,12 +203,22 @@ function yw_check_places() {
 		if ( ! $c && $n < 200 && ! preg_match( '/\$|\(/', preg_replace( '#/\*.*?\*/|//[^\n]*#s', '', (string) file_get_contents( $p ) ) ) ) {
 			continue;
 		}
+		// Page templates that plugins translate to PHP: a folder named "cache" and files named by a 64-letter code.
+		if ( ! $c && preg_match( '#^(.*\bcache)/(?:[0-9a-f]{2}/)?[0-9a-f]{64}\.php$#', $f, $m ) && preg_match( '/extends\s+\\\\?[\w\\\\]*Template\b/', (string) file_get_contents( $p ) ) ) {
+			$old[ $m[1] ] = isset( $old[ $m[1] ] ) ? $old[ $m[1] ] + 1 : 1;
+			continue;
+		}
 		$t = $f . ' – ' . size_format( $n ) . ', ' . wp_date( 'j M Y', filemtime( $p ) ) . ( $c ? ' – ' . $c : '' );
-		if ( $c || ! preg_match( '#^(?:cache|elementor|wpcf7|ninja-forms|wp-file-manager|redux|wc-logs|woocommerce_uploads)/#', $f ) ) {
+		if ( $c ) {
+			array_unshift( $bad, $t ); // The worst first.
+		} elseif ( ! preg_match( '#^(?:cache|elementor|wpcf7|ninja-forms|wp-file-manager|redux|wc-logs|woocommerce_uploads)/#', $f ) ) {
 			$bad[] = $t;
 		} else {
 			$inf[] = $t;
 		}
+	}
+	foreach ( $old as $d => $n ) {
+		$inf[] = $d . '/ – ' . $n . ' stored page templates';
 	}
 	if ( $bad ) {
 		$out[] = array( 'bad', 'Programs in the uploads folder: ' . count( $bad ), 'Uploads are pictures and documents. A program here is almost always left by an intruder.', array_slice( $bad, 0, 80 ) );
@@ -335,24 +344,27 @@ function yw_check_plugin( $file ) {
 	return array( array( $sum ? 'ok' : 'info', $name . ' ' . $ver, $sum ? 'All files are as WordPress.org published them.' : 'Not from WordPress.org, so it cannot be compared. No trace of hidden code in it.', array() ) );
 }
 
-function yw_check_theme( $slug ) {
-	$t = wp_get_theme( $slug );
-	if ( ! $t->exists() ) {
-		return array();
-	}
-	$dir = $t->get_stylesheet_directory();
-	$l   = array();
-	foreach ( yw_check_files( $dir, yw_check_php_re() ) as $f ) {
-		$c = yw_check_code( $dir . '/' . $f );
-		if ( $c ) {
-			$l[] = $f . ' – ' . $c;
+function yw_check_themes() {
+	$out  = array();
+	$idle = array();
+	$l    = array();
+	foreach ( wp_get_themes() as $slug => $t ) {
+		$dir = $t->get_stylesheet_directory();
+		foreach ( yw_check_files( $dir, yw_check_php_re() ) as $f ) {
+			$c = yw_check_code( $dir . '/' . $f );
+			if ( $c ) {
+				$l[] = $slug . '/' . $f . ' – ' . $c;
+			}
+		}
+		if ( get_template() !== $slug && get_stylesheet() !== $slug ) {
+			$idle[] = $t->get( 'Name' ) . ' ' . $t->get( 'Version' );
 		}
 	}
-	$on = get_template() === $slug || get_stylesheet() === $slug;
-	if ( $l ) {
-		return array( array( 'bad', 'Theme ' . $t->get( 'Name' ) . ': code to look at', $on ? 'These files have traits of hidden code.' : 'These files have traits of hidden code, and the theme is not in use: delete it.', $l ) );
+	$out[] = $l ? array( 'bad', 'Code to look at in themes: ' . count( $l ), 'These files have traits of hidden code. Delete a theme that is not in use; install one that is in use again.', array_slice( $l, 0, 60 ) ) : array( 'ok', 'No trace of hidden code in the themes', '', array() );
+	if ( count( $idle ) > 1 ) {
+		$out[] = array( 'warn', 'Themes that are not in use: ' . count( $idle ), 'Each one is code on your server that can have a hole. Keep one of WordPress\'s own as a spare and delete the rest under Appearance > Themes.', $idle );
 	}
-	return array( array( $on || 'yoctowiki' === $slug ? 'ok' : 'info', 'Theme ' . $t->get( 'Name' ), $on ? 'No trace of hidden code.' : 'No trace of hidden code. Not in use: a theme you do not need can be deleted.', array() ) );
+	return $out;
 }
 
 function yw_check_content( $short = false ) {
