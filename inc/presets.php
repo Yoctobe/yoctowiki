@@ -27,7 +27,7 @@ function yw_preset() {
 			}
 		}
 	}
-	return $p;
+	return array_key_exists( $p, yw_presets() ) ? $p : 'default'; // Used in a file name, so never anything else.
 }
 
 /** Text font: 'sans' (Inter, the default) or 'serif' (Source Serif 4 for headings and article text). */

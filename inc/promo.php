@@ -89,9 +89,17 @@ add_action( 'init', function () {
 		) );
 	}
 	foreach ( array( 'post', 'page' ) as $type ) {
-		register_post_meta( $type, 'yw_nopromo', array( 'type' => 'boolean', 'single' => true, 'default' => false, 'show_in_rest' => true, 'auth_callback' => function () { return current_user_can( 'edit_posts' ); } ) );
+		register_post_meta( $type, 'yw_nopromo', array( 'type' => 'boolean', 'single' => true, 'default' => false, 'show_in_rest' => true, 'auth_callback' => 'yw_meta_auth' ) );
 	}
 } );
+
+/* Future and hidden promotions are not for visitors: the REST address is for editors only. */
+add_filter( 'rest_pre_dispatch', function ( $out, $server, $req ) {
+	if ( null === $out && preg_match( '#^/wp/v2/yw_promo(?:/|$)#i', $req->get_route() ) && ! current_user_can( 'edit_others_posts' ) ) {
+		return new WP_Error( 'rest_forbidden', 'Sorry, you are not allowed to do that.', array( 'status' => rest_authorization_required_code() ) );
+	}
+	return $out;
+}, 10, 3 );
 
 /* ---------- Editing screen ---------- */
 add_action( 'add_meta_boxes', function () {

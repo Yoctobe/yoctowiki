@@ -33,6 +33,31 @@ A fast encyclopedia-style theme for content sites.
   also writable through the REST API). It takes the place of the featured image, which becomes the poster.
   Nothing loads from the video host until the visitor presses play. Add #portrait to the link for a vertical video.
 
+== Maths ==
+* LaTeX in articles is drawn with KaTeX: $...$ in a line, $$...$$ on its own line, also \(...\), \[...\], $latex ...$ and
+  [latex]...[/latex]. A paragraph that holds only formulas is centred.
+* KaTeX is part of the theme (no outside request) and loads only on pages with a formula. Prices such as $100 stay text.
+* Commands left by Microsoft Word (\funcapply, \hairsp) and braces lost by editors are repaired while drawing.
+
+== Portfolio ==
+* On for ayoubb; elsewhere Appearance > Yoctowiki > Portfolio. Address: /portfolio/.
+* Menu "Portfolio": title, text, cover (featured image), featured video, excerpt (the summary on the card) and Project
+  details: short name, role, period, technologies, product and source code addresses, "Selected work" (shown large first).
+* Order: the Order field, then newest first. Visitors filter by platform without loading a page.
+* Uses the post type "portfolio" of common portfolio plugins: switch the plugin off and its projects carry on here. Old
+  /portfolio-2/... addresses lead to the new ones.
+
+== Comments ==
+* Appearance > Yoctowiki: nobody, signed-in users only (default) or everyone. The rule is applied where comments are
+  stored, so it also holds for the REST API, trackbacks and direct posts. "Nobody" hides existing comments, never deletes them.
+
+== Security ==
+* Appearance > Yoctowiki, each with its own switch: user names hidden from visitors, one message for every failed login,
+  XML-RPC password methods and pingbacks closed (Jetpack keeps working), no code editing in the dashboard, protection headers.
+* Video players start only from YouTube and Vimeo addresses. Article fields can be changed only by who may edit that article.
+* API keys are sent in headers, never in addresses. The updater accepts only this theme from this repository, respects
+  DISALLOW_FILE_MODS, and can be stopped with define( 'YW_NO_UPDATE', true ) in wp-config.php.
+
 == Promotions ==
 * Menu "Promotions": ads for your own products and services. Three styles: card, banner (your picture, or a coloured text
   banner when there is none) and one line of text.
@@ -74,5 +99,6 @@ A fast encyclopedia-style theme for content sites.
 * English and French interface strings built in.
 
 Social icons: Simple Icons (CC0).
+Maths: KaTeX 0.19.4 (MIT, licence in assets/katex).
 Fonts: Inter, JetBrains Mono, Source Serif 4 (all SIL OFL 1.1; Inter and JetBrains Mono are trimmed to the weights and
 characters used here).

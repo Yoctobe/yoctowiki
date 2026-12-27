@@ -11,9 +11,11 @@ function yw_has_seo_plugin() {
 }
 
 function yw_description() {
-	if ( is_singular() ) {
+	if ( is_post_type_archive( 'portfolio' ) ) {
+		$d = yw_pf_intro();
+	} elseif ( is_singular() ) {
 		$post = get_queried_object();
-		$d    = has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_strip_all_tags( strip_shortcodes( $post->post_content ) );
+		$d    = has_excerpt( $post ) ? get_the_excerpt( $post ) : wp_strip_all_tags( strip_shortcodes( yw_tex_plain( $post->post_content, true ) ) );
 	} elseif ( is_category() || is_tag() || is_tax() ) {
 		$d = term_description();
 	} else {
@@ -119,5 +121,5 @@ add_action( 'wp_head', function () {
 		}
 		$graph[] = array( '@type' => 'BreadcrumbList', 'itemListElement' => $list );
 	}
-	echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@graph' => $graph ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
+	echo '<script type="application/ld+json">' . wp_json_encode( array( '@context' => 'https://schema.org', '@graph' => $graph ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . '</script>' . "\n";
 }, 6 );

@@ -50,6 +50,9 @@ add_filter( 'upgrader_source_selection', function ( $source, $remote, $upgrader,
 	}
 	// GitHub may serve the previous copy for a few minutes after a release. Wait for the new one.
 	$css = $wp_filesystem->get_contents( trailingslashit( $source ) . 'style.css' );
+	if ( ! preg_match( '/^Theme Name:\s*Yoctowiki\s*$/m', (string) $css ) || ! preg_match( '#^Update URI:\s*https://github\.com/' . preg_quote( YW_REPO, '#' ) . '/?\s*$#mi', (string) $css ) ) {
+		return new WP_Error( 'yw_package', 'The package is not this theme.' );
+	}
 	if ( $upgrader->skin instanceof Automatic_Upgrader_Skin && ( ! preg_match( '/^Version:\s*([\d.]+)/m', (string) $css, $m ) || version_compare( $m[1], YW_VER, '<=' ) ) ) {
 		return new WP_Error( 'yw_stale', 'The new version cannot be downloaded yet.' );
 	}
@@ -70,6 +73,10 @@ add_action( 'switch_theme', function () {
 } );
 
 function yw_update_run() {
+	if ( ! wp_is_file_mod_allowed( 'automatic_updater' ) || ( defined( 'YW_NO_UPDATE' ) && YW_NO_UPDATE ) ) {
+		update_option( 'yw_update_log', array( 'at' => time(), 'result' => 'switched_off' ), false );
+		return;
+	}
 	$v = yw_latest( true );
 	if ( ! $v || version_compare( $v, YW_VER, '<=' ) ) {
 		update_option( 'yw_update_log', array( 'at' => time(), 'result' => $v ? 'current' : 'unreachable' ), false );

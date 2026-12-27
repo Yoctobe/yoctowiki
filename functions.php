@@ -5,15 +5,20 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-define( 'YW_VER', '2.4.3' );
+define( 'YW_VER', '2.5.0' );
 
+require get_template_directory() . '/inc/settings.php';
+require get_template_directory() . '/inc/security.php';
 require get_template_directory() . '/inc/update.php';
 require get_template_directory() . '/inc/i18n.php';
 require get_template_directory() . '/inc/presets.php';
 require get_template_directory() . '/inc/lang.php';
 require get_template_directory() . '/inc/toc.php';
 require get_template_directory() . '/inc/nav.php';
+require get_template_directory() . '/inc/math.php';
 require get_template_directory() . '/inc/content.php';
+require get_template_directory() . '/inc/comments.php';
+require get_template_directory() . '/inc/portfolio.php';
 require get_template_directory() . '/inc/seo.php';
 require get_template_directory() . '/inc/video.php';
 require get_template_directory() . '/inc/promo.php';
@@ -74,7 +79,7 @@ add_action( 'wp_footer', function () {
 		. "function cp(s,k){if(navigator.clipboard&&isSecureContext)navigator.clipboard.writeText(s).then(k,function(){});else{var a=d.createElement('textarea');a.value=s;a.style.position='fixed';d.body.appendChild(a);a.select();try{d.execCommand('copy');k()}catch(x){}a.remove()}}";
 	if ( is_singular( 'post' ) ) {
 		// Page tools: copy the link, or the article as Markdown.
-		$js .= "function md(n){var o='';n.childNodes.forEach(function(c){if(c.nodeType==3){o+=c.textContent.replace(/\\s+/g,' ');return}if(c.nodeType!=1||c.matches('.anchor,.pick,.soc,button,script,style,iframe,svg'))return;var g=c.tagName,m=/^H([1-6])$/.exec(g);if(g=='PRE'){o+='\\n\\n```\\n'+c.textContent.trim()+'\\n```\\n\\n';return}if(g=='IMG'){o+='!['+c.alt+']('+c.src+')';return}var i=md(c),x=i.trim();"
+		$js .= "function md(n){var o='';n.childNodes.forEach(function(c){if(c.nodeType==3){o+=c.textContent.replace(/\\s+/g,' ');return}if(c.nodeType!=1||c.matches('.anchor,.pick,.soc,button,script,style,iframe,svg'))return;if(c.matches('.tex')){var q=c.matches('.tex-d')?'$$':'$';o+=q+(c.dataset.tex||c.textContent)+q;return}var g=c.tagName,m=/^H([1-6])$/.exec(g);if(g=='PRE'){o+='\\n\\n```\\n'+c.textContent.trim()+'\\n```\\n\\n';return}if(g=='IMG'){o+='!['+c.alt+']('+c.src+')';return}var i=md(c),x=i.trim();"
 			. "o+=m?'\\n\\n'+'#'.repeat(m[1])+' '+x+'\\n\\n':g=='LI'?'\\n'+(c.parentNode.tagName=='OL'?[].indexOf.call(c.parentNode.children,c)+1+'. ':'- ')+x:g=='TR'?'\\n| '+[].map.call(c.cells,function(y){return md(y).trim()}).join(' | ')+' |'+(c.querySelector('th')&&!c.previousElementSibling?'\\n|'+' --- |'.repeat(c.cells.length):''):g=='A'&&c.href?'['+i+']('+c.href+')':/^(STRONG|B)$/.test(g)?'**'+i+'**':/^(EM|I)$/.test(g)?'*'+i+'*':g=='CODE'?'`'+c.textContent+'`':g=='BR'?'\\n':g=='BLOCKQUOTE'?'\\n\\n> '+x.replace(/\\n+/g,'\\n> ')+'\\n\\n':/^(P|DIV|UL|OL|TABLE|FIGURE|FIGCAPTION|SECTION)$/.test(g)?'\\n\\n'+x+'\\n\\n':i});return o}"
 			. "d.querySelectorAll('[data-copy]').forEach(function(x){x.onclick=function(){var u=(d.querySelector('link[rel=canonical]')||location).href,q=x.lastElementChild,w=q.textContent,s=x.dataset.copy=='md'?('# '+d.querySelector('h1').textContent.trim()+'\\n\\n'+u+'\\n\\n'+md(I('yw-entry'))).replace(/[ \\t]+\\n/g,'\\n').replace(/\\n{3,}/g,'\\n\\n').trim()+'\\n':u;cp(s,function(){q.textContent=x.dataset.done;x.classList.add('ok');setTimeout(function(){q.textContent=w;x.classList.remove('ok')},1600)})}});";
 	}
@@ -99,8 +104,9 @@ add_action( 'wp_footer', function () {
 	}
 	if ( ! empty( $GLOBALS['yw_has_video'] ) ) {
 		// The player is only created when the visitor presses play.
-		$js .= "d.addEventListener('click',function(e){var v=e.target.closest('a.video');if(!v)return;e.preventDefault();var f=d.createElement('iframe'),w=d.createElement('div');f.src=v.dataset.embed;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=v.getAttribute('aria-label')||'';w.className='video';w.appendChild(f);v.replaceWith(w)});";
+		$js .= "d.addEventListener('click',function(e){var v=e.target.closest('a.video');if(!v||!/^https:\\/\\/(www\\.youtube-nocookie\\.com\\/embed|player\\.vimeo\\.com\\/video)\\/[\\w-]+\\?/.test(v.dataset.embed))return;e.preventDefault();var f=d.createElement('iframe'),w=d.createElement('div');f.src=v.dataset.embed;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.title=v.getAttribute('aria-label')||'';w.className='video';w.appendChild(f);v.replaceWith(w)});";
 	}
+	$js .= yw_tex_js() . yw_pf_js();
 	echo '<script>(function(d){' . $js . '})(document)</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput
 }, 99 );
 
@@ -171,6 +177,9 @@ function yw_breadcrumb_items() {
 			$items[] = array( get_the_title( $pid ), get_permalink( $pid ) );
 		}
 		$items[] = array( get_the_title(), '' );
+	} elseif ( is_singular( 'portfolio' ) ) {
+		$items[] = array( yw_t( 'Portfolio' ), (string) get_post_type_archive_link( 'portfolio' ) );
+		$items[] = array( yw_pf_name( get_queried_object() ), '' );
 	} elseif ( is_category() || is_tag() || is_tax() ) {
 		if ( is_category() ) {
 			foreach ( array_reverse( get_ancestors( get_queried_object_id(), 'category' ) ) as $aid ) {

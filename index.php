@@ -2,6 +2,7 @@
 /**
  * Home, archives and search results.
  */
+defined( 'ABSPATH' ) || exit;
 get_header();
 $yw_home = is_home() && ! is_paged();
 $yw_nav  = is_category() ? yw_section_nav() : '';

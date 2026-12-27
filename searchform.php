@@ -2,6 +2,7 @@
 /**
  * Search form.
  */
+defined( 'ABSPATH' ) || exit;
 $yw_id = wp_unique_id( 'yw-s' );
 ?>
 <form class="search" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">

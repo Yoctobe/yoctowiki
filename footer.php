@@ -2,6 +2,7 @@
 /**
  * Footer: sits in the middle column, then the "In this article" column, then the page closes.
  */
+defined( 'ABSPATH' ) || exit;
 $yw_cats = get_categories( array( 'parent' => 0, 'hide_empty' => true, 'number' => 8, 'orderby' => 'count', 'order' => 'DESC', 'exclude' => yw_term_all( (int) get_option( 'default_category' ) ) ) );
 ?>
 <footer class="foot">

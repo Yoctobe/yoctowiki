@@ -10,22 +10,30 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/** Only ordinary web addresses. */
+function yw_video_clean( $url ) {
+	return esc_url_raw( trim( (string) $url ), array( 'https', 'http' ) );
+}
+
+/** A field may be changed by whoever may edit that very article, not by every author. */
+function yw_meta_auth( $ok, $key, $post_id ) {
+	return current_user_can( 'edit_post', $post_id );
+}
+
 add_action( 'init', function () {
-	foreach ( array( 'post', 'page' ) as $type ) {
+	foreach ( array( 'post', 'page', 'portfolio' ) as $type ) {
 		register_post_meta( $type, 'yw_video', array(
 			'type'              => 'string',
 			'single'            => true,
 			'show_in_rest'      => true,
-			'sanitize_callback' => 'esc_url_raw',
-			'auth_callback'     => function () {
-				return current_user_can( 'edit_posts' );
-			},
+			'sanitize_callback' => 'yw_video_clean',
+			'auth_callback'     => 'yw_meta_auth',
 		) );
 	}
 } );
 
 add_action( 'add_meta_boxes', function () {
-	add_meta_box( 'yw_video', yw_t( 'Featured video' ), 'yw_video_box', array( 'post', 'page' ), 'side' );
+	add_meta_box( 'yw_video', yw_t( 'Featured video' ), 'yw_video_box', array( 'post', 'page', 'portfolio' ), 'side' );
 } );
 
 function yw_video_box( $post ) {
@@ -42,7 +50,7 @@ add_action( 'save_post', function ( $id ) {
 	if ( ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) || ! current_user_can( 'edit_post', $id ) ) {
 		return;
 	}
-	$url = isset( $_POST['yw_video'] ) ? esc_url_raw( wp_unslash( $_POST['yw_video'] ) ) : '';
+	$url = isset( $_POST['yw_video'] ) ? yw_video_clean( wp_unslash( $_POST['yw_video'] ) ) : '';
 	if ( $url ) {
 		update_post_meta( $id, 'yw_video', $url );
 	} else {
@@ -161,5 +169,5 @@ add_action( 'wp_head', function () {
 	} else {
 		$data['embedUrl'] = $v['embed'];
 	}
-	echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>' . "\n";
+	echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . '</script>' . "\n";
 }, 7 );

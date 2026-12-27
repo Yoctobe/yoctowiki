@@ -2,7 +2,8 @@
 /**
  * Comments.
  */
-if ( post_password_required() ) {
+defined( 'ABSPATH' ) || exit;
+if ( post_password_required() || ( ! comments_open() && ! get_comments_number() ) ) {
 	return;
 }
 ?>
@@ -12,5 +13,9 @@ if ( post_password_required() ) {
 <ol><?php wp_list_comments( array( 'style' => 'ol', 'short_ping' => true, 'avatar_size' => 0 ) ); ?></ol>
 	<?php the_comments_pagination(); ?>
 <?php endif; ?>
-<?php comment_form(); ?>
+<?php
+if ( comments_open() ) {
+	comment_form( array( 'title_reply_before' => '<h2 id="reply-title">', 'title_reply_after' => '</h2>' ) );
+}
+?>
 </section>

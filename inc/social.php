@@ -99,8 +99,9 @@ add_shortcode( 'social', function () {
 } );
 
 /* ---------- Fetching the counts ---------- */
-function yw_social_json( $url ) {
-	$r = wp_safe_remote_get( $url, array( 'timeout' => 8, 'headers' => array( 'Accept' => 'application/json' ) ) );
+function yw_social_json( $url, $headers = array() ) {
+	// Keys travel in headers, not in the address, so they do not end up in logs. No redirects: nobody else gets them.
+	$r = wp_safe_remote_get( $url, array( 'timeout' => 8, 'redirection' => 0, 'limit_response_size' => 200000, 'headers' => $headers + array( 'Accept' => 'application/json' ) ) );
 	if ( is_wp_error( $r ) ) {
 		return 'No answer from the network.';
 	}
@@ -152,7 +153,7 @@ function yw_social_refresh() {
 			$n = isset( $j['followers_count'] ) ? $j['followers_count'] : null;
 		} elseif ( 'youtube' === $k ) {
 			$who = 'channel' === $bits[0] && isset( $bits[1] ) ? 'id=' . rawurlencode( $bits[1] ) : 'forHandle=' . rawurlencode( ltrim( end( $bits ), '@' ) );
-			$j   = yw_social_json( 'https://www.googleapis.com/youtube/v3/channels?part=statistics&' . $who . '&key=' . rawurlencode( $keys['youtube'] ) );
+			$j   = yw_social_json( 'https://www.googleapis.com/youtube/v3/channels?part=statistics&' . $who, array( 'X-Goog-Api-Key' => $keys['youtube'] ) );
 			if ( isset( $j['items'][0]['statistics'] ) ) {
 				$st = $j['items'][0]['statistics'];
 				$n  = empty( $st['hiddenSubscriberCount'] ) && isset( $st['subscriberCount'] ) ? $st['subscriberCount'] : null;
@@ -163,7 +164,7 @@ function yw_social_refresh() {
 		} else {
 			// One request answers for the Facebook page and the Instagram account linked to it.
 			if ( null === $meta ) {
-				$meta = yw_social_json( YW_GRAPH . rawurlencode( $keys['page'] ) . '?fields=' . rawurlencode( 'followers_count,instagram_business_account{followers_count}' ) . '&access_token=' . rawurlencode( $keys['meta'] ) );
+				$meta = yw_social_json( YW_GRAPH . rawurlencode( $keys['page'] ) . '?fields=' . rawurlencode( 'followers_count,instagram_business_account{followers_count}' ), array( 'Authorization' => 'Bearer ' . $keys['meta'] ) );
 			}
 			$j = $meta;
 			$n = 'facebook' === $k ? ( isset( $j['followers_count'] ) ? $j['followers_count'] : null ) : ( isset( $j['instagram_business_account']['followers_count'] ) ? $j['instagram_business_account']['followers_count'] : null );

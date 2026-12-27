@@ -103,6 +103,10 @@ function yw_rail() {
 	if ( null !== $html ) {
 		return $html;
 	}
+	if ( is_singular( 'portfolio' ) || yw_pf_is_list() ) {
+		$html = ''; // Projects have their own column.
+		return $html;
+	}
 	ob_start();
 	if ( is_singular() && ! empty( $GLOBALS['yw_toc_items'] ) ) {
 		yw_toc( $GLOBALS['yw_toc_items'] );

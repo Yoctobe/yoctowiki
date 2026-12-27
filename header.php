@@ -2,6 +2,7 @@
 /**
  * Header: one bar with logo, menu, search and colour mode.
  */
+defined( 'ABSPATH' ) || exit;
 ?><!doctype html>
 <html <?php language_attributes(); ?>>
 <head>

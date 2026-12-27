@@ -2,6 +2,7 @@
 /**
  * 404.
  */
+defined( 'ABSPATH' ) || exit;
 get_header();
 ?>
 <div class="shell">
