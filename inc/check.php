@@ -651,8 +651,8 @@ function yw_security_screen() {
 	}, ARRAY_FILTER_USE_KEY );
 	$row( $off ? 'warn' : 'ok', $off ? 'Switched off: ' . implode( ', ', $off ) : 'All protections are on', '<a href="' . esc_url( admin_url( 'themes.php?page=yoctowiki' ) ) . '">Change them</a>' );
 	$n = yw_idle_accounts();
-	if ( $n > 5 ) {
-		$row( 'warn', $n . ' accounts never wrote anything', 'Subscribers without an article or a comment, mostly made by robots.</p><p>' . yw_security_button( 'idle', 'Delete these ' . min( 500, $n ) . ' accounts', 'Delete ' . min( 500, $n ) . ' subscriber accounts that never wrote an article or a comment? This cannot be undone.' ) );
+	if ( $n ) {
+		$row( 'warn', $n . ' accounts never wrote anything', 'Subscribers without an article or a comment, mostly made by robots.</p><p>' . yw_security_button( 'idle', 'Delete these ' . $n . ' accounts', 'Delete the ' . $n . ' subscriber accounts that never wrote an article or a comment? This cannot be undone. It goes in small steps: press again until none is left.' ) );
 	}
 	echo '</ul></section>';
 
@@ -685,15 +685,20 @@ add_action( 'admin_post_yw_security', function () {
 	}
 	if ( 'idle' === $do && current_user_can( 'delete_users' ) ) {
 		require_once ABSPATH . 'wp-admin/includes/user.php';
-		$n = 0;
+		$n   = 0;
+		$end = microtime( true ) + 8; // A few seconds at a time: a small server would give up on hundreds at once.
 		foreach ( yw_idle_accounts( false ) as $id ) {
+			if ( microtime( true ) > $end ) {
+				break;
+			}
 			$u = get_userdata( $id );
 			if ( $u && array( 'subscriber' ) === array_values( $u->roles ) && ! $u->has_cap( 'edit_posts' ) && wp_delete_user( $id ) ) {
 				$n++;
 			}
 		}
 		yw_log( 'account', 'Deleted ' . $n . ' subscriber accounts that never wrote anything.' );
-		$say = $n . ' accounts were deleted.';
+		$left = yw_idle_accounts();
+		$say  = $n . ' accounts were deleted.' . ( $left ? ' ' . $left . ' are left: press the button again.' : '' );
 	}
 	if ( in_array( $do, array( 'allow', 'drop' ), true ) ) {
 		$key  = isset( $_POST['key'] ) ? sanitize_text_field( wp_unslash( $_POST['key'] ) ) : '';
