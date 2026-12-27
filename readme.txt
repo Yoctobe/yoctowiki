@@ -59,12 +59,12 @@ A fast encyclopedia-style theme for content sites.
   DISALLOW_FILE_MODS, and can be stopped with define( 'YW_NO_UPDATE', true ) in wp-config.php.
 
 == Promotions ==
-* Menu "Promotions": ads for your own products and services. Three styles: card, banner (your picture, or a coloured text
+* Menu "Promotions": ads for your own products and services. Four styles: showcase (logo, headline, text, button and a large product picture), card, banner (your picture, or a coloured text
   banner when there is none) and one line of text.
 * Shows by itself inside articles, after them, in the right column or on the home page. Options: topics, start and end date.
   Several for one place take turns, a different one each day; topic matches come first; none appears twice on a page.
 * By hand: the Promotion block, the Promotion widget or the shortcode [promo id="12"].
-* Promotions > Settings: position in the text, how many per article, label, campaign (UTM) tags, starter promotions.
+* Promotions > Settings: position in the text, how many per article, label, campaign (UTM) tags, rotation on each page view, and a button that adds the ready-made Yoctobe promotions in each language.
 * "No automatic promotions on this page" is a tick box on each article and page.
 * Links to other sites carry rel="sponsored"; promotions are kept out of search snippets, structured data and Markdown copies.
 
