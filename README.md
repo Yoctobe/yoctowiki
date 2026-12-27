@@ -1,6 +1,6 @@
 # Yoctowiki
 
-A fast documentation-style WordPress theme by [Yoctobe](https://yoctobe.com): section navigation, "In this article" contents, code blocks with a copy button, zoomable images, featured video, LaTeX maths, a project portfolio, comment rules, light and dark mode, promotions for your own products, social profiles with follower counts, and built-in SEO markup. Works with Polylang and Yoast SEO.
+A fast documentation-style WordPress theme by [Yoctobe](https://yoctobe.com): section navigation, "In this article" contents, code blocks with a copy button, zoomable images, featured video, LaTeX maths, a project portfolio, comment rules, visitor statistics without cookies, security guard and site check, two-step sign-in, light and dark mode, promotions for your own products, social profiles with follower counts, and built-in SEO markup. Works with Polylang and Yoast SEO.
 
 Requires WordPress 6.1 and PHP 7.4 or newer. Licence: GPL-2.0-or-later.
 

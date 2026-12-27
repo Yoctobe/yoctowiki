@@ -11,7 +11,7 @@ function yw_presets() {
 		// Accent in light mode, accent in dark mode, extra rules (amber links, so notes use a neutral grey).
 		'default'              => array( '#0061eb', '#8ab4f8' ),
 		'magazinescience'      => array( '#2459a9', '#93b8f3' ),
-		'analyticaltoxicology' => array( '#8a5a00', '#ffc61a', ':root{--info:#4a5768}html[data-theme=dark]{--info:#a9b4c0}@media (prefers-color-scheme:dark){html:not([data-theme=light]){--info:#a9b4c0}}' ),
+		'analyticaltoxicology' => array( '#8a5a00', '#ffc61a', ':root{--info:#4a5768}html[data-theme=dark]{--info:#a9b4c0}' ),
 		'ayoubb'               => array( '#2a762a', '#8bd658' ),
 	);
 }
@@ -55,6 +55,5 @@ function yw_preset_css() {
 	return yw_reading_css()
 		. ':root{--link:' . $l . ';--accent:' . $l . '}'
 		. 'html[data-theme=dark]{--link:' . $d . ';--accent:' . $d . '}'
-		. '@media (prefers-color-scheme:dark){html:not([data-theme=light]){--link:' . $d . ';--accent:' . $d . '}}'
 		. ( isset( $v[2] ) ? $v[2] : '' );
 }

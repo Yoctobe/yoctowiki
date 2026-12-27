@@ -5,10 +5,13 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-define( 'YW_VER', '2.6.1' );
+define( 'YW_VER', '2.7.0' );
 
 require get_template_directory() . '/inc/settings.php';
 require get_template_directory() . '/inc/security.php';
+require get_template_directory() . '/inc/guard.php';
+require get_template_directory() . '/inc/check.php';
+require get_template_directory() . '/inc/stats.php';
 require get_template_directory() . '/inc/update.php';
 require get_template_directory() . '/inc/i18n.php';
 require get_template_directory() . '/inc/presets.php';
@@ -41,6 +44,16 @@ add_action( 'after_setup_theme', function () {
 	$GLOBALS['content_width'] = 881;
 } );
 
+/**
+ * Colour mode: light, unless the visitor chose dark. Printed as the first thing in the head, before any
+ * stylesheet or plugin, so a refresh never paints one mode and then the other. The attributes keep
+ * Cloudflare and cache plugins from postponing it.
+ */
+function yw_mode_first() {
+	echo "<script data-cfasync=\"false\" data-no-optimize=\"1\" data-no-defer=\"1\" data-no-minify=\"1\">var ywMode=function(t){var h=document.documentElement;if(t=='dark')h.dataset.theme=t;else delete h.dataset.theme;document.querySelector('meta[name=color-scheme]').content=t=='dark'?t:'light'};try{ywMode(localStorage.getItem('yw-theme'))}catch(e){}</script>\n"
+		. "<style>html{background:#fff}html[data-theme=dark]{background:#191d20}</style>\n";
+}
+
 /* ---------- Speed: one inlined stylesheet, no script files, less core bloat ---------- */
 add_action( 'wp_head', function () {
 	$uri   = get_template_directory_uri();
@@ -57,8 +70,10 @@ add_action( 'wp_head', function () {
 		set_transient( 'yw_css_' . YW_VER, $css, DAY_IN_SECONDS );
 	}
 	echo '<style id="yw-css">' . $css . yw_preset_css() . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput
-	// Apply the saved colour mode before first paint (no flash).
-	echo "<script>try{var t=localStorage.getItem('yw-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}" . yw_promo_js() . "</script>\n";
+	$js = yw_promo_js();
+	if ( $js ) {
+		echo '<script>' . $js . "</script>\n"; // phpcs:ignore WordPress.Security.EscapeOutput
+	}
 }, 5 );
 
 /**
@@ -67,7 +82,9 @@ add_action( 'wp_head', function () {
  */
 add_action( 'wp_footer', function () {
 	$js = "var h=d.documentElement,I=function(i){return d.getElementById(i)},b=I('yw-mode'),t=I('yw-toc'),n=I('yw-nav'),T=I('yw-top'),B=I('yw-burger'),F=I('yw-find'),D;"
-		. "if(b)b.onclick=function(){var k=h.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');k=k=='dark'?'light':'dark';h.dataset.theme=k;try{localStorage.setItem('yw-theme',k)}catch(e){}};"
+		. "if(b)b.onclick=function(){var k=h.dataset.theme=='dark'?'light':'dark';ywMode(k);try{localStorage.setItem('yw-theme',k)}catch(e){}};"
+		// Back button, and other open tabs of the site: same mode everywhere.
+		. "addEventListener('pageshow',function(e){if(e.persisted)try{ywMode(localStorage.getItem('yw-theme'))}catch(x){}});addEventListener('storage',function(e){if(e.key=='yw-theme')ywMode(e.newValue)});"
 		// Keep the current article in view inside the navigation column.
 		. "if(n){var c=n.querySelector('[aria-current]');if(c)n.scrollTop=c.offsetTop-n.clientHeight/2}"
 		// Phones: the menu button opens one panel with contents, section navigation and main menu.

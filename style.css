@@ -2,8 +2,8 @@
 Theme Name: Yoctowiki
 Theme URI: https://yoctobe.com
 Author: Yoctobe
-Description: A fast documentation-style theme: section navigation, article and "In this article" columns, code blocks with copy button and syntax colours, zoomable images, featured video, light and dark mode, promotions for your own products, social profiles with follower counts, built-in SEO markup. Inter for headings and text, JetBrains Mono for code (serif reading optional). No jQuery, no frameworks, one small inlined stylesheet.
-Version: 2.6.1
+Description: A fast documentation-style theme: section navigation, article and "In this article" columns, code blocks with copy button and syntax colours, zoomable images, featured video, light and dark mode, visitor statistics without cookies, security guard, promotions for your own products, social profiles with follower counts, built-in SEO markup. Inter for headings and text, JetBrains Mono for code (serif reading optional). No jQuery, no frameworks, one small inlined stylesheet.
+Version: 2.7.0
 Update URI: https://github.com/yoctobe/yoctowiki
 Requires at least: 6.1
 Requires PHP: 7.4
@@ -16,9 +16,8 @@ Text Domain: yoctowiki
 @font-face{font-family:"Inter Fallback";src:local("Arial");size-adjust:107.12%;ascent-override:90.44%;descent-override:22.52%;line-gap-override:0%}
 :root{--bg:#fff;--rail:#fff;--panel:#f0f1f3;--soft:#f5f5f7;--chip:#e5e6ea;--text:#000c2a;--head:#000c2a;--muted:#3f4860;--faint:#62706b;--rule:#dadfde;--link:#0061eb;--accent:#0061eb;--on-accent:#fff;--ok:#0b7a4b;--warn:#a15c00;--yw-leaf:#6fbf3b;--hc:#57606a;--hs:#0a3069;--hn:#0550ae;--hk:#cf222e;--ht:#6639ba;--top:4rem;--fs:1rem;--lh:1.6;--sans:Inter,"Inter Fallback",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--display:var(--sans);--read:var(--sans);--mono:"JetBrains Mono",ui-monospace,"SF Mono",SFMono-Regular,"Cascadia Code",Menlo,Consolas,"Liberation Mono",monospace;color-scheme:light}
 html[data-theme=dark]{--bg:#191d20;--rail:#121619;--panel:#272b2c;--soft:#212528;--chip:#373b3d;--text:#b3b8bb;--head:#fff;--muted:#a3aaae;--faint:#8f979b;--rule:#363c3f;--link:#8ab4f8;--accent:#8ab4f8;--on-accent:#10151b;--ok:#5fd39b;--warn:#f2b45a;--yw-leaf:#86d44f;--hc:#9aa4ad;--hs:#a5d6ff;--hn:#79c0ff;--hk:#ff8a80;--ht:#d2a8ff;color-scheme:dark}
-@media (prefers-color-scheme:dark){html:not([data-theme=light]){--bg:#191d20;--rail:#121619;--panel:#272b2c;--soft:#212528;--chip:#373b3d;--text:#b3b8bb;--head:#fff;--muted:#a3aaae;--faint:#8f979b;--rule:#363c3f;--link:#8ab4f8;--accent:#8ab4f8;--on-accent:#10151b;--ok:#5fd39b;--warn:#f2b45a;--yw-leaf:#86d44f;--hc:#9aa4ad;--hs:#a5d6ff;--hn:#79c0ff;--hk:#ff8a80;--ht:#d2a8ff;color-scheme:dark}}
 *,:after,:before{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:calc(var(--top) + 1.5rem)}
+html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:calc(var(--top) + 1.5rem)}
 body{margin:0;background:var(--bg);color:var(--text);font:400 1rem/1.6 var(--sans);overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
 a{color:var(--link);text-decoration:none;text-underline-offset:.2em}a:hover{text-decoration:underline}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
@@ -57,7 +56,6 @@ button{font-family:var(--sans)}
 .ib:hover{background:var(--panel)}.ib svg{width:1rem;height:1rem}
 .mode{border-radius:50%;color:var(--accent);border-color:currentColor}
 .mode .moon,html[data-theme=dark] .mode .sun{display:none}html[data-theme=dark] .mode .moon{display:block}
-@media (prefers-color-scheme:dark){html:not([data-theme=light]) .mode .sun{display:none}html:not([data-theme=light]) .mode .moon{display:block}}
 .lg{font:600 .75rem/1 var(--sans);letter-spacing:.02em;border-radius:50%}.lg:hover{text-decoration:none}
 .lgs{position:relative;flex:none}.lgs summary{list-style:none}.lgs summary::-webkit-details-marker{display:none}
 .lgs ul{position:absolute;right:0;top:calc(100% + .4rem);z-index:21;min-width:9rem;list-style:none;margin:0;padding:.4rem;background:var(--bg);border:1px solid var(--rule);border-radius:10px;box-shadow:0 6px 20px rgba(0,12,42,.14)}.lgs li{margin:0}
@@ -194,7 +192,7 @@ mark{background:#ffe58a;color:#1d2430;padding:0 .15em;border-radius:3px}
 .side .pick-card,.side .pick-wide,.wds-foot .pick-card{display:block;padding:1.1rem}.side .pick .pick-t{font-size:.95rem}.side .pick-x{font-size:.8125rem}.side .pick-i+.pick-c{display:block;margin-top:.8rem}.side .pick-b{display:inline-block;margin-top:.8rem;font-size:.8125rem;padding:.35rem .9rem}.side .pick-line{display:block;font-size:.875rem}
 .cards+.pick,.cards+.wds,.cards+.spin>.pick{margin-top:2.75rem}.main>.spin>.pick{margin:2.5rem 0 0}.side>.spin:first-child>.pick{margin-top:0}
 /* accent word in dark mode */
-html[data-theme=dark] .pick-show em{color:color-mix(in srgb,var(--t,var(--p)) 62%,#fff)}@media (prefers-color-scheme:dark){html:not([data-theme=light]) .pick-show em{color:color-mix(in srgb,var(--t,var(--p)) 62%,#fff)}}
+html[data-theme=dark] .pick-show em{color:color-mix(in srgb,var(--t,var(--p)) 62%,#fff)}
 /* showcase: logo, headline, text, button and a product picture; laid out by its own width, not the screen's */
 .pick-show{container-type:inline-size;overflow:hidden;border-radius:16px;border:1px solid color-mix(in srgb,var(--t,var(--p)) 22%,var(--bg));background:radial-gradient(28rem 20rem at 100% 0,color-mix(in srgb,var(--t,var(--p)) 28%,var(--bg)),transparent),linear-gradient(120deg,color-mix(in srgb,var(--t,var(--p)) 5%,var(--bg)),color-mix(in srgb,var(--t,var(--p)) 16%,var(--bg)))}
 .pick-show:hover{border-color:color-mix(in srgb,var(--p) 60%,var(--bg))}.pick-in{display:grid}

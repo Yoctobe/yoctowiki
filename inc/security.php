@@ -49,7 +49,7 @@ if ( yw_opt( 'login' ) ) {
 			}
 		}
 		if ( $hit ) {
-			$e->add( 'yw_login', '<strong>Error:</strong> The user name or the password is not correct.' );
+			$e->add( 'yw_login', '<strong>Error:</strong> ' . ( yw_2fa_used() ? 'The user name, the password or the code is not correct.' : 'The user name or the password is not correct.' ) );
 		}
 		return $e;
 	}, 50 );
@@ -76,6 +76,9 @@ if ( yw_opt( 'headers' ) ) {
 	add_filter( 'wp_headers', function ( $h ) {
 		$h['X-Content-Type-Options'] = 'nosniff';
 		$h['Referrer-Policy']        = 'strict-origin-when-cross-origin';
+		if ( is_ssl() ) {
+			$h['Strict-Transport-Security'] = 'max-age=31536000';
+		}
 		$h['Permissions-Policy']     = 'camera=(), microphone=(), geolocation=(), payment=(), usb=()';
 		// Embeds of single articles on other WordPress sites are meant to be framed; everything else is not.
 		if ( false === strpos( isset( $_SERVER['REQUEST_URI'] ) ? (string) $_SERVER['REQUEST_URI'] : '', '/embed' ) ) { // phpcs:ignore -- compared only.

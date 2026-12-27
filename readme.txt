@@ -20,7 +20,7 @@ A fast encyclopedia-style theme for content sites.
   Order: Appearance > Customize > Yoctowiki > Section navigation order.
 * Home: topic cards (top-level categories with their descriptions and article counts), then the latest articles.
 * Text font: Inter (default) or Source Serif 4 - Appearance > Customize > Yoctowiki > Reading font.
-* Light and dark mode: follows the device, remembers the visitor's choice. Ctrl+K / Cmd+K opens search.
+* Light and dark mode: light by default, remembers the visitor's choice and applies it before the page is drawn. Ctrl+K / Cmd+K opens search.
 
 == Content details ==
 * An article's excerpt, when written, appears as the introduction under the headline.
@@ -51,12 +51,35 @@ A fast encyclopedia-style theme for content sites.
 * Appearance > Yoctowiki: nobody, signed-in users only (default) or everyone. The rule is applied where comments are
   stored, so it also holds for the REST API, trackbacks and direct posts. "Nobody" hides existing comments, never deletes them.
 
+== Visitors ==
+* Menu "Visitors", a box on the dashboard and a small chart in the top bar: views, visitors, origins (search engines, AI
+  assistants, social networks, websites, email, campaigns), pages, linking pages, countries, devices, browsers, clicks to
+  other sites. Today, 7, 30 and 90 days, 12 months, each with the period before. One page at a time by clicking its title.
+* Kept in two small tables on the site. No cookie, nothing stored in the browser, no IP address, no outside company, so it
+  needs no consent banner entry and no paid plan. Works with page caches: the page reports its view after loading.
+* Not counted: known robots, and people who can write on the site. A visitor is counted once a day.
+* "Bring in past totals from Jetpack" copies the daily totals when Jetpack is active. CSV download.
+* Switch: Appearance > Yoctowiki > Statistics.
+
 == Security ==
-* Appearance > Yoctowiki, each with its own switch: user names hidden from visitors, one message for every failed login,
-  XML-RPC password methods and pingbacks closed (Jetpack keeps working), no code editing in the dashboard, protection headers.
+* Menu "Security": state of the site, texts held back, record of the last 300 events, "Sign everyone out", removal of
+  subscriber accounts that never wrote anything, and a full check: WordPress and plugin files against the originals,
+  programs in uploads and special folders, server settings, hidden administrators, application passwords, spam in all
+  articles (also drafts and trash), links a reader cannot see, and what Google is shown. The check changes nothing. A
+  shorter one runs every day and writes to the site's email address when it finds something new.
+* Two-step sign-in with any authenticator app: Users > Profile. Eight spare codes. Locked out? An administrator can turn it
+  off for you, or put define( 'YW_NO_2FA', true ); in wp-config.php.
+* Login limits per address (15 minutes, an hour, a day). The real address is used behind Cloudflare, never a forged header.
+* Betting and pharmacy spam is not published, whatever way it comes in (editor, REST, XML-RPC, plugins, hidden code). A good
+  article that someone tries to overwrite keeps its text. "It is mine" on the Security page allows an exception.
+* Only a signed-in administrator can make an administrator. No application passwords. No programs in the uploads folder.
+* User names hidden, one message for every failed login, XML-RPC password methods and pingbacks closed (Jetpack keeps
+  working), no code editing in the dashboard, protection headers. Each has its switch under Appearance > Yoctowiki.
 * Video players start only from YouTube and Vimeo addresses. Article fields can be changed only by who may edit that article.
 * API keys are sent in headers, never in addresses. The updater accepts only this theme from this repository, respects
   DISALLOW_FILE_MODS, and can be stopped with define( 'YW_NO_UPDATE', true ) in wp-config.php.
+* What a theme cannot do: it protects from the moment WordPress starts it. Old plugins and weak hosting passwords stay the
+  usual way in, so keep plugins updated and delete those you do not use.
 
 == Promotions ==
 * Menu "Promotions": ads for your own products and services. Four styles: showcase (logo, headline, text, button and a large product picture), card, banner (your picture, or a coloured text
@@ -99,6 +122,7 @@ A fast encyclopedia-style theme for content sites.
 * English and French interface strings built in.
 
 Social icons: Simple Icons (CC0).
+QR code: qrcode-generator 2.0.4 by Kazuhiko Arase (MIT).
 Maths: KaTeX 0.19.4 (MIT, licence in assets/katex).
 Fonts: Inter, JetBrains Mono, Source Serif 4 (all SIL OFL 1.1; Inter and JetBrains Mono are trimmed to the weights and
 characters used here).
