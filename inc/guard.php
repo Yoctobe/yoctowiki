@@ -236,7 +236,7 @@ function yw_2fa_used() {
 }
 
 add_action( 'login_form', function () {
-	if ( yw_2fa_used() ) {
+	if ( yw_2fa_used() && ! yw_wponly() ) {
 		echo '<p><label for="yw_code">Code from your authenticator app</label><input type="text" name="yw_code" id="yw_code" class="input" size="20" inputmode="text" autocomplete="one-time-code" autocapitalize="off"><span class="description" style="display:block;margin:-10px 0 16px">Leave empty if you have not set one up. A spare code works too.</span></p>';
 	}
 } );
@@ -253,6 +253,10 @@ add_filter( 'authenticate', function ( $user, $name = '', $pass = '' ) {
 
 /* Set it up: on your own profile. */
 add_action( 'show_user_profile', function ( $user ) {
+	if ( yw_wponly() ) {
+		echo '<h2 id="yw-2fa">Two-step sign-in</h2><p>This site accepts only your WordPress.com sign-in, so the two-step of your WordPress.com account protects it. Nothing to set up here.</p>';
+		return;
+	}
 	echo '<h2 id="yw-2fa">Two-step sign-in</h2>';
 	$codes = get_transient( 'yw_2fa_new_' . $user->ID );
 	if ( $codes ) {

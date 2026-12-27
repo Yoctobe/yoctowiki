@@ -81,6 +81,9 @@ A fast encyclopedia-style theme for content sites.
   plugins, themes or wp-config.php.
 * Two-step sign-in with any authenticator app: Users > Profile. Eight spare codes. Locked out? An administrator can turn it
   off for you, or put define( 'YW_NO_2FA', true ); in wp-config.php.
+* Sign in with WordPress.com only (off by default): passwords of the site are refused, by the server and not only by hiding the
+  form. Needs Jetpack with Secure Sign On (free) and two-step on the WordPress.com account. Starts after an administrator has
+  signed in that way once. Locked out? Put define( 'YW_PASSWORD_LOGIN', true ); in wp-config.php.
 * Login limits per address (15 minutes, an hour, a day). The real address is used behind Cloudflare, never a forged header.
 * Betting and pharmacy spam is not published, whatever way it comes in (editor, REST, XML-RPC, plugins, hidden code). A good
   article that someone tries to overwrite keeps its text. "It is mine" on the Security page allows an exception.

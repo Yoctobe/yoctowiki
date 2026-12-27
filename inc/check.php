@@ -50,7 +50,7 @@ function yw_check_accounts() {
 	if ( $keys ) {
 		$out[] = array( 'warn', 'Application passwords exist: ' . count( $keys ), 'Such a key writes on the site without the login page. ' . ( yw_opt( 'apppw' ) ? 'They are blocked at the moment.' : 'Delete the ones you do not know (Users > Profile).' ), $keys );
 	}
-	if ( $no2 && ! yw_2fa_off() ) {
+	if ( $no2 && ! yw_2fa_off() && ! yw_wponly() ) {
 		$out[] = array( 'warn', 'Accounts without two-step sign-in: ' . count( $no2 ), 'A stolen password is then enough to get in. Each person turns it on under Users > Profile.', $no2 );
 	}
 	// Rights given in the database without a role, a common way to hide an administrator from the list.
@@ -645,7 +645,12 @@ function yw_security_screen() {
 	} else {
 		$row( isset( $c['at'] ) ? 'ok' : 'warn', isset( $c['at'] ) ? 'The daily check found nothing' : 'The daily check has not run yet', isset( $c['at'] ) ? esc_html( wp_date( 'j F Y, H:i', $c['at'] ) ) : 'It starts by itself within the day.' );
 	}
-	yw_2fa( $me->ID ) ? $row( 'ok', 'Two-step sign-in is on for you' ) : $row( 'warn', 'Two-step sign-in is off for you', 'The best single protection: a stolen password is then useless. <a href="' . esc_url( admin_url( 'profile.php#yw-2fa' ) ) . '">Turn it on</a>' );
+	if ( yw_opt( 'wponly' ) ) {
+		$row( ...yw_sso_state() );
+	}
+	if ( ! yw_wponly() ) {
+		yw_2fa( $me->ID ) ? $row( 'ok', 'Two-step sign-in is on for you' ) : $row( 'warn', 'Two-step sign-in is off for you', 'The best single protection: a stolen password is then useless. <a href="' . esc_url( admin_url( 'profile.php#yw-2fa' ) ) . '">Turn it on</a>' );
+	}
 	$off = array_filter( array( 'limit' => 'login limits', 'spam' => 'spam guard', 'admins' => 'administrator guard', 'apppw' => 'block on application passwords', 'uploads' => 'uploads lock', 'users' => 'hidden user names', 'login' => 'one login message', 'xmlrpc' => 'closed XML-RPC', 'editor' => 'closed code editor', 'headers' => 'browser headers', 'alerts' => 'emails' ), function ( $k ) {
 		return ! yw_opt( $k );
 	}, ARRAY_FILTER_USE_KEY );

@@ -5,11 +5,12 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-define( 'YW_VER', '2.8.1' );
+define( 'YW_VER', '2.9.0' );
 
 require get_template_directory() . '/inc/settings.php';
 require get_template_directory() . '/inc/security.php';
 require get_template_directory() . '/inc/guard.php';
+require get_template_directory() . '/inc/sso.php';
 require get_template_directory() . '/inc/check.php';
 require get_template_directory() . '/inc/stats.php';
 require get_template_directory() . '/inc/update.php';
