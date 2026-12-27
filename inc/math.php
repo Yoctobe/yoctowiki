@@ -37,7 +37,7 @@ function yw_is_tex( $s ) {
 	}
 	// Without a LaTeX command: only short expressions made of single letters, such as $x_i + 1$.
 	$bare = preg_replace( '/[_^](?:\{[^{}]*\}|.)/', ' ', $s );
-	return strlen( $s ) < 200 && preg_match( '/^[\w\s+\-*\/=<>().,|:;\[\]{}^\'!]+$/', $bare ) && ! preg_match( '/[A-Za-z]{2}/', $bare );
+	return strlen( $s ) < 200 && preg_match( '/^[\w\s+\-*\/=<>().,|:;\[\]{}^\'!]+$/', $bare ) && ! preg_match( preg_match( '/[=^]/', $s ) && ! preg_match( '/\s[A-Za-z]{2}/', $s ) ? '/[A-Za-z]{3}/' : '/[A-Za-z]{2}/', $bare ); // "E=mc^2", but not "$5 or so = $6".
 }
 
 /**

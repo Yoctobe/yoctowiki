@@ -1,13 +1,14 @@
 <?php
 /**
  * The Security page: state of the site, held texts, the record, and a check for what intruders leave behind.
- * The check reads files and the database; it never changes or deletes anything by itself.
+ * The check reads files and the database; it never changes or deletes anything by itself. A flagged file can be
+ * looked at and deleted with the buttons beside it.
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-/* ---------- The checks. Each returns a list of array( ok|warn|bad|info, title, text, details ) ---------- */
+/* ---------- The checks. Each returns a list of array( ok|warn|bad|info, title, text, details, files ) ---------- */
 
 function yw_check_steps() {
 	$s = array( array( 'accounts', 'accounts' ), array( 'updates', 'updates' ), array( 'core', 'WordPress files' ), array( 'places', 'uploads and special folders' ), array( 'server', 'server settings' ), array( 'content', 'articles and settings' ), array( 'google', 'what Google sees' ), array( 'tasks', 'scheduled tasks' ) );
@@ -156,6 +157,7 @@ function yw_check_core() {
 	}
 	$changed = array();
 	$extra   = array();
+	$files   = array();
 	foreach ( $sum as $f => $m ) {
 		if ( 0 !== strpos( $f, 'wp-content/' ) && is_file( ABSPATH . $f ) && ! in_array( md5_file( ABSPATH . $f ), (array) $m, true ) && ! in_array( $f, array( 'readme.html', 'license.txt', 'licens.html', 'wp-config-sample.php' ), true ) ) {
 			$changed[] = $f;
@@ -165,6 +167,7 @@ function yw_check_core() {
 		foreach ( yw_check_files( ABSPATH . $d ) as $f ) {
 			if ( ! isset( $sum[ $d . '/' . $f ] ) && ! preg_match( '/(?:^|\/)(?:error_log|\.htaccess|\.user\.ini|php\.ini)$/', $f ) ) {
 				$extra[] = $d . '/' . $f;
+				$files[] = $d . '/' . $f;
 			}
 		}
 	}
@@ -172,6 +175,7 @@ function yw_check_core() {
 		$b = basename( $f );
 		if ( is_file( $f ) && preg_match( yw_check_php_re(), $b ) && ! isset( $sum[ $b ] ) && 'wp-config.php' !== $b && ! yw_check_wordfence( $f ) ) {
 			$extra[] = $b . ( yw_check_code( $f ) ? ' (' . yw_check_code( $f ) . ')' : '' ) . ', changed ' . wp_date( 'j M Y', filemtime( $f ) );
+			$files[] = $b;
 		}
 	}
 	$out = array();
@@ -179,7 +183,7 @@ function yw_check_core() {
 		$out[] = array( 'bad', 'Changed WordPress files: ' . count( $changed ), 'These files are not as WordPress.org made them. Dashboard > Updates > Re-install puts the originals back.', array_slice( $changed, 0, 80 ) );
 	}
 	if ( $extra ) {
-		$out[] = array( 'bad', 'Files that do not belong to WordPress: ' . count( $extra ), 'They sit among WordPress\'s own files or in the main folder. Some hosts put a file of their own there; anything you cannot explain should go.', array_slice( $extra, 0, 80 ) );
+		$out[] = array( 'bad', 'Files that do not belong to WordPress: ' . count( $extra ), 'They sit among WordPress\'s own files or in the main folder. Some hosts put a file of their own there; anything you cannot explain should go.', array_slice( $extra, 0, 80 ), array_slice( $files, 0, 80 ) );
 	}
 	return $out ? $out : array( array( 'ok', 'WordPress files are original', count( $sum ) . ' files compared with WordPress.org, version ' . $v . '.', array() ) );
 }
@@ -201,6 +205,9 @@ function yw_check_places() {
 	$bad = array();
 	$inf = array();
 	$old = array();
+	$rel = ltrim( str_replace( wp_normalize_path( ABSPATH ), '', wp_normalize_path( $up['basedir'] ) ), '/' ) . '/';
+	$fb  = array();
+	$fi  = array();
 	foreach ( yw_check_files( $up['basedir'], yw_check_php_re() ) as $f ) {
 		$p = $up['basedir'] . '/' . $f;
 		$n = filesize( $p );
@@ -217,25 +224,30 @@ function yw_check_places() {
 		$t = $f . ' – ' . size_format( $n ) . ', ' . wp_date( 'j M Y', filemtime( $p ) ) . ( $c ? ' – ' . $c : '' );
 		if ( $c ) {
 			array_unshift( $bad, $t ); // The worst first.
+			array_unshift( $fb, $rel . $f );
 		} elseif ( ! preg_match( '#^(?:cache|elementor|wpcf7|ninja-forms|wp-file-manager|redux|wc-logs|woocommerce_uploads)/#', $f ) ) {
 			$bad[] = $t;
+			$fb[]  = $rel . $f;
 		} else {
 			$inf[] = $t;
+			$fi[]  = $rel . $f;
 		}
 	}
 	foreach ( $old as $d => $n ) {
 		$inf[] = $d . '/ – ' . $n . ' stored page templates';
+		$fi[]  = $rel . $d . '/';
 	}
 	if ( $bad ) {
-		$out[] = array( 'bad', 'Programs in the uploads folder: ' . count( $bad ), 'Uploads are pictures and documents. A program here is almost always left by an intruder.', array_slice( $bad, 0, 80 ) );
+		$out[] = array( 'bad', 'Programs in the uploads folder: ' . count( $bad ), 'Uploads are pictures and documents. A program here is almost always left by an intruder.', array_slice( $bad, 0, 80 ), array_slice( $fb, 0, 80 ) );
 	}
 	if ( $inf ) {
-		$out[] = array( 'info', 'Working files of plugins in the uploads folder: ' . count( $inf ), 'Made by plugins you use.', array_slice( $inf, 0, 40 ) );
+		$out[] = array( 'info', 'Working files of plugins in the uploads folder: ' . count( $inf ), 'Made by plugins. A folder of a plugin you no longer have can be deleted.', array_slice( $inf, 0, 40 ), array_slice( $fi, 0, 40 ) );
 	}
 	if ( ! $bad && ! $inf ) {
 		$out[] = array( 'ok', 'No programs in the uploads folder', '', array() );
 	}
 	$l   = array();
+	$fl  = array();
 	$bad = 'info';
 	foreach ( yw_check_files( WPMU_PLUGIN_DIR, yw_check_php_re() ) as $f ) {
 		$c   = yw_check_code( WPMU_PLUGIN_DIR . '/' . $f );
@@ -247,6 +259,7 @@ function yw_check_places() {
 			$c   = yw_check_code( $f );
 			$bad = $c ? 'bad' : $bad;
 			$l[] = basename( $f ) . ', ' . wp_date( 'j M Y', filemtime( $f ) ) . ( $c ? ' – ' . $c : '' );
+			$fl[] = 'wp-content/' . basename( $f );
 		}
 	}
 	foreach ( (array) glob( WP_CONTENT_DIR . '/*', GLOB_ONLYDIR ) as $f ) {
@@ -269,7 +282,7 @@ function yw_check_places() {
 		}
 	}
 	if ( $l ) {
-		$out[] = array( $bad, 'Parts that load by themselves: ' . count( $l ), 'Files and folders beside your plugins and themes. Caches, hosts and backup tools use this place, and so do intruders.', array_slice( $l, 0, 60 ) );
+		$out[] = array( $bad, 'Parts that load by themselves: ' . count( $l ), 'Files and folders beside your plugins and themes. Caches, hosts and backup tools use this place, and so do intruders.', array_slice( $l, 0, 60 ), $fl );
 	}
 	return $out;
 }
@@ -463,6 +476,84 @@ function yw_check_tasks() {
 	}
 	return array( $l ? array( 'info', 'Scheduled tasks nobody answers: ' . count( $l ), 'Usually left by plugins that were deleted. A name made of random letters deserves a closer look.', array_values( $l ) ) : array( 'ok', 'Scheduled tasks are known', '', array() ) );
 }
+
+/* ---------- Look at a flagged file, delete it ---------- */
+
+/**
+ * The full path when this page may touch the file, else ''. Only what the check itself would flag: programs in the
+ * uploads folder, files WordPress does not know in its own folders and the main folder, and single programs in wp-content.
+ */
+function yw_file_ok( $rel ) {
+	$rel  = str_replace( '\\', '/', (string) $rel );
+	$root = wp_normalize_path( (string) realpath( ABSPATH ) ) . '/';
+	$full = realpath( ABSPATH . $rel );
+	if ( '' === $rel || false !== strpos( $rel, '..' ) || ! $full || is_link( rtrim( ABSPATH . $rel, '/' ) ) ) {
+		return '';
+	}
+	$full = wp_normalize_path( $full );
+	$up   = wp_normalize_path( (string) realpath( wp_get_upload_dir()['basedir'] ) ) . '/';
+	if ( is_dir( $full ) ) {
+		// Stored page templates: a folder named "cache" with nothing else in it than such files.
+		if ( 0 !== strpos( $full, $up ) || 'cache' !== basename( $full ) ) {
+			return '';
+		}
+		foreach ( yw_check_files( $full ) as $f ) {
+			if ( ! preg_match( '#(?:^|/)(?:[0-9a-f]{64}\\.php|index\\.(?:php|html)|\\.htaccess)$#', $f ) ) {
+				return '';
+			}
+		}
+		return $full;
+	}
+	if ( 0 === strpos( $full, $up ) ) {
+		return preg_match( yw_check_php_re(), $full ) ? $full : '';
+	}
+	$in = 0 === strpos( $full, $root ) ? substr( $full, strlen( $root ) ) : '';
+	if ( preg_match( '#^wp-content/[^/]+$#', $in ) ) {
+		return preg_match( yw_check_php_re(), $in ) && 'wp-content/index.php' !== $in ? $full : '';
+	}
+	if ( ! $in || 'wp-config.php' === $in || ( strpos( $in, '/' ) && ! preg_match( '#^wp-(?:admin|includes)/#', $in ) ) || ( ! strpos( $in, '/' ) && ! preg_match( yw_check_php_re(), $in ) ) ) {
+		return '';
+	}
+	require_once ABSPATH . 'wp-admin/includes/update.php';
+	list( $v, $pack ) = yw_core_version();
+	$sum = get_core_checksums( $v, $pack );
+	return $sum && ! isset( $sum[ $in ] ) ? $full : ''; // Without the list nothing is touched.
+}
+
+add_action( 'wp_ajax_yw_file', function () {
+	check_ajax_referer( 'yw_check' );
+	$rel = isset( $_POST['file'] ) ? sanitize_text_field( wp_unslash( $_POST['file'] ) ) : '';
+	$do  = isset( $_POST['do'] ) ? sanitize_key( $_POST['do'] ) : '';
+	$f   = current_user_can( 'manage_options' ) ? yw_file_ok( $rel ) : '';
+	if ( ! $f ) {
+		wp_send_json_error( 'This file cannot be handled here.', 403 );
+	}
+	if ( 'look' === $do ) {
+		$s = is_dir( $f ) ? count( yw_check_files( $f ) ) . ' files' : (string) file_get_contents( $f, false, null, 0, 20000 );
+		wp_send_json_success( function_exists( 'mb_convert_encoding' ) ? mb_convert_encoding( $s, 'UTF-8', 'UTF-8' ) : wp_check_invalid_utf8( $s, true ) );
+	}
+	if ( 'delete' !== $do || ! wp_is_file_mod_allowed( 'yw_delete' ) ) {
+		wp_send_json_error( 'Not allowed on this server.', 403 );
+	}
+	$n = 0;
+	if ( is_dir( $f ) ) {
+		foreach ( yw_check_files( $f ) as $x ) {
+			wp_delete_file( $f . '/' . $x );
+			$n++;
+			@rmdir( dirname( $f . '/' . $x ) ); // phpcs:ignore -- goes only when it is empty.
+		}
+		@rmdir( $f ); // phpcs:ignore
+	} else {
+		yw_log( 'file', 'Content of the deleted file ' . $rel . ' (' . filesize( $f ) . ' bytes, ' . md5_file( $f ) . '): ' . preg_replace( '/\s+/', ' ', substr( (string) file_get_contents( $f ), 0, 200 ) ) );
+		wp_delete_file( $f );
+	}
+	clearstatcache();
+	if ( is_file( $f ) ) {
+		wp_send_json_error( 'The server did not let the file go. Delete it with the file manager of your hosting.', 500 );
+	}
+	yw_log( 'file', 'Deleted: ' . $rel . ( $n ? ' (' . $n . ' files)' : '' ) );
+	wp_send_json_success( 'Deleted.' );
+} );
 
 /* ---------- By hand, step by step ---------- */
 add_action( 'wp_ajax_yw_check', function () {

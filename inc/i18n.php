@@ -74,6 +74,9 @@ function yw_t( $s ) {
 		'Source code'             => 'Code source',
 		'%d project'              => '%d projet',
 		'%d projects'             => '%d projets',
+		'Notes'                   => 'Notes',
+		'Note %s'                 => 'Note %s',
+		'Back to the text'        => 'Retour au texte',
 		'Brand preset'            => 'Préréglage de marque',
 		'Link colour (light mode)' => 'Couleur des liens (mode clair)',
 	);

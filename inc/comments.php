@@ -11,13 +11,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /** May the current visitor add a comment, as far as the site-wide setting goes? */
 function yw_may_comment() {
+	if ( yw_opt( 'closed' ) ) {
+		return current_user_can( 'manage_options' );
+	}
 	$who = yw_opt( 'comments' );
 	return 'all' === $who || ( 'members' === $who && is_user_logged_in() );
 }
 
 /* Off: closed everywhere. Existing comments stay in the database and in the dashboard, but are not shown. */
 add_filter( 'comments_open', function ( $open ) {
-	return 'off' === yw_opt( 'comments' ) ? false : $open;
+	return 'off' === yw_opt( 'comments' ) || ( yw_opt( 'closed' ) && ! current_user_can( 'manage_options' ) ) ? false : $open;
 }, 50 );
 add_filter( 'comments_array', function ( $list ) {
 	return 'off' === yw_opt( 'comments' ) ? array() : $list;

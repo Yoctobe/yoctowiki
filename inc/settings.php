@@ -7,7 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 function yw_opt_defaults() {
-	return array( 'comments' => 'members', 'portfolio' => 'auto', 'intro' => '', 'users' => 1, 'login' => 1, 'xmlrpc' => 1, 'editor' => 1, 'headers' => 1, 'stats' => 1, 'limit' => 1, 'apppw' => 1, 'admins' => 1, 'spam' => 1, 'uploads' => 1, 'alerts' => 1 );
+	return array( 'comments' => 'members', 'portfolio' => 'auto', 'intro' => '', 'users' => 1, 'login' => 1, 'xmlrpc' => 1, 'editor' => 1, 'headers' => 1, 'stats' => 1, 'limit' => 1, 'apppw' => 1, 'admins' => 1, 'closed' => 1, 'spam' => 1, 'uploads' => 1, 'alerts' => 1 );
 }
 
 function yw_opt( $key ) {
@@ -22,7 +22,7 @@ function yw_opt_clean( $v ) {
 		'portfolio' => isset( $v['portfolio'] ) && in_array( $v['portfolio'], array( 'auto', 'on', 'off' ), true ) ? $v['portfolio'] : 'auto',
 		'intro'     => sanitize_textarea_field( isset( $v['intro'] ) ? $v['intro'] : '' ),
 	);
-	foreach ( array( 'users', 'login', 'xmlrpc', 'editor', 'headers', 'stats', 'limit', 'apppw', 'admins', 'spam', 'uploads', 'alerts' ) as $k ) {
+	foreach ( array( 'users', 'login', 'xmlrpc', 'editor', 'headers', 'stats', 'limit', 'apppw', 'admins', 'closed', 'spam', 'uploads', 'alerts' ) as $k ) {
 		$out[ $k ] = empty( $v[ $k ] ) ? 0 : 1;
 	}
 	return $out;
@@ -46,7 +46,7 @@ function yw_settings_page() {
 	foreach ( array( 'off' => 'Nobody: comments are off and existing ones are hidden (not deleted)', 'members' => 'Signed-in users only', 'all' => 'Everyone' ) as $k => $l ) {
 		echo '<label style="display:block;margin:.3em 0"><input type="radio" name="yw_settings[comments]" value="' . esc_attr( $k ) . '"' . checked( yw_opt( 'comments' ), $k, false ) . '> ' . esc_html( $l ) . '</label>';
 	}
-	echo '</fieldset><p class="description">One article can still be closed with its own "Allow comments" box.</p>';
+	echo '</fieldset>' . ( yw_opt( 'closed' ) ? '<p class="description"><strong>"Only administrators can post" is on (Security, below), so visitors and other accounts cannot comment, whatever is chosen here.</strong></p>' : '' ) . '<p class="description">One article can still be closed with its own "Allow comments" box.</p>';
 	if ( 'members' === yw_opt( 'comments' ) && ! get_option( 'users_can_register' ) ) {
 		echo '<p class="description">New visitors cannot create an account on this site at the moment (Settings > General > Membership), so only people who already have one can comment.</p>';
 	}
@@ -69,6 +69,7 @@ function yw_settings_page() {
 
 	echo '<h2>Security</h2><p>The state of the site, the record of sign-ins and the check for hidden code are on the <a href="' . esc_url( admin_url( 'admin.php?page=yw-security' ) ) . '">Security page</a>.</p><table class="form-table" role="presentation"><tr><th scope="row">Protection</th><td><fieldset>';
 	$sec = array(
+		'closed'  => array( 'Only administrators can post', 'No new accounts. Nobody but a signed-in administrator can write, change, upload or comment: not authors, not guests, not hidden code. Existing comments stay visible.' ),
 		'limit'   => array( 'Limit wrong logins', 'Five wrong tries and an address has to wait: 15 minutes, then an hour, then a day.' ),
 		'spam'    => array( 'Hold back betting and pharmacy spam', 'A text that looks like casino or pharmacy spam is not published, whatever way it comes in. You can allow it on the Security page.' ),
 		'admins'  => array( 'Only an administrator can make an administrator', 'Hidden code cannot give itself an administrator account through WordPress.' ),

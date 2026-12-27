@@ -42,3 +42,4 @@
 .ysc-list ul li{margin:0 0 3px;font-size:12px;overflow-wrap:anywhere}
 .ysc .yws-card{margin:0 0 14px}.ysc form{display:inline}
 .ysc table{width:100%;border-collapse:collapse}.ysc td{padding:5px 12px 5px 0;vertical-align:top;border-top:1px solid #ececee}.ysc td:first-child{white-space:nowrap;color:var(--soft)}
+.ysc-list pre{max-height:260px;overflow:auto;background:#fff;border:1px solid #dcdcde;border-radius:4px;padding:8px;white-space:pre-wrap;overflow-wrap:anywhere}.ysc-list .button-link{font-size:12px}

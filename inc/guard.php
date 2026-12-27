@@ -391,6 +391,56 @@ add_action( 'profile_update', function ( $id, $old = null ) {
 	}
 }, 10, 2 );
 
+/* ---------- Only administrators post ---------- */
+
+/** A signed-in administrator, or someone with a shell on the server. */
+function yw_boss() {
+	return current_user_can( 'manage_options' ) || ( defined( 'WP_CLI' ) && WP_CLI ) || wp_installing();
+}
+
+if ( yw_opt( 'closed' ) ) {
+	add_filter( 'pre_option_users_can_register', function () {
+		return '0';
+	}, 99 );
+
+	/** No new accounts, whatever way they are asked for: login page, REST, XML-RPC, a form plugin, hidden code. */
+	add_filter( 'wp_pre_insert_user_data', function ( $data, $update ) {
+		if ( $update || yw_boss() ) {
+			return $data;
+		}
+		yw_log( 'account', 'Refused a new account: ' . ( isset( $data['user_login'] ) ? $data['user_login'] : '' ) . ' ' . ( isset( $data['user_email'] ) ? $data['user_email'] : '' ) );
+		return array(); // WordPress answers "not enough data" and creates nothing.
+	}, 99, 2 );
+
+	/** Other accounts keep reading and their profile; every right to write or manage is taken away while this is on. */
+	add_filter( 'user_has_cap', function ( $caps ) {
+		if ( empty( $caps['manage_options'] ) ) {
+			foreach ( $caps as $c => $on ) {
+				if ( $on && preg_match( '/^(?:edit|publish|delete|create|upload|moderate|manage|unfiltered|import|export|install|activate|switch|update|list|promote|remove|assign|customize)_|^import$|^export$|^level_[1-9]/', (string) $c ) ) {
+					$caps[ $c ] = false;
+				}
+			}
+		}
+		return $caps;
+	}, 999 );
+
+	/** The last gate: a public text is stored or changed only for an administrator. */
+	add_filter( 'wp_insert_post_empty_content', function ( $refuse, $arr ) {
+		$type = isset( $arr['post_type'] ) ? (string) $arr['post_type'] : 'post';
+		if ( $refuse || yw_boss() || ! is_post_type_viewable( $type ) || 'attachment' === $type ) {
+			return $refuse;
+		}
+		// Scheduled work of a plugin may go on with an existing text (the spam check still reads it), not make a new one.
+		if ( wp_doing_cron() && ! empty( $arr['ID'] ) ) {
+			return $refuse;
+		}
+		$title = wp_strip_all_tags( wp_unslash( isset( $arr['post_title'] ) ? (string) $arr['post_title'] : '' ) );
+		yw_log( 'spam', 'Refused: "' . $title . '" – only an administrator can post.' );
+		yw_alert( 'post', 'A text was refused', "Something other than a signed-in administrator tried to post or change a text:\n\n" . $title . "\n\nNothing was stored." );
+		return true;
+	}, 99, 2 );
+}
+
 /* ---------- What else is worth a line in the record ---------- */
 add_action( 'activated_plugin', function ( $p ) {
 	yw_log( 'plugin', 'Plugin switched on: ' . $p );

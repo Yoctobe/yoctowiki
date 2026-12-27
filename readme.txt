@@ -33,6 +33,14 @@ A fast encyclopedia-style theme for content sites.
   also writable through the REST API). It takes the place of the featured image, which becomes the poster.
   Nothing loads from the video host until the visitor presses play. Add #portrait to the link for a vertical video.
 
+== Footnotes and sources ==
+* [fn]Text of the note[/fn] in an article: a small number there, the note in a list at the end. The "Footnote" button in
+  both editors writes it. Links and formulas work inside a note. [footnote] and [efn_note] of other plugins work too.
+* "[1]", "[2, 3]" or "[4-6]" in an article that ends with a heading Sources, References or Bibliography and a numbered
+  list become links to those lines, without touching the article. Beside such a list, notes are marked a, b, c.
+* Pointing at a number shows the note; on a phone a tap does. An arrow leads from each note back to the text.
+* The Footnotes block of WordPress looks and works the same.
+
 == Maths ==
 * LaTeX in articles is drawn with KaTeX: $...$ in a line, $$...$$ on its own line, also \(...\), \[...\], $latex ...$ and
   [latex]...[/latex]. A paragraph that holds only formulas is centred.
@@ -67,6 +75,10 @@ A fast encyclopedia-style theme for content sites.
   programs in uploads and special folders, server settings, hidden administrators, application passwords, spam in all
   articles (also drafts and trash), links a reader cannot see, and what Google is shown. The check changes nothing. A
   shorter one runs every day and writes to the site's email address when it finds something new.
+* Only administrators can post (on by default): no new accounts, no guest or author can write, change, upload or comment,
+  and code that calls WordPress without a signed-in administrator is refused. Scheduled articles still go out.
+* A flagged file has "Look" and "Delete" beside it. Only what the check flags can be deleted, never WordPress's own files,
+  plugins, themes or wp-config.php.
 * Two-step sign-in with any authenticator app: Users > Profile. Eight spare codes. Locked out? An administrator can turn it
   off for you, or put define( 'YW_NO_2FA', true ); in wp-config.php.
 * Login limits per address (15 minutes, an hour, a day). The real address is used behind Cloudflare, never a forged header.

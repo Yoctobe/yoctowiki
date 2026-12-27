@@ -2,8 +2,8 @@
 Theme Name: Yoctowiki
 Theme URI: https://yoctobe.com
 Author: Yoctobe
-Description: A fast documentation-style theme: section navigation, article and "In this article" columns, code blocks with copy button and syntax colours, zoomable images, featured video, light and dark mode, visitor statistics without cookies, security guard, promotions for your own products, social profiles with follower counts, built-in SEO markup. Inter for headings and text, JetBrains Mono for code (serif reading optional). No jQuery, no frameworks, one small inlined stylesheet.
-Version: 2.7.4
+Description: A fast documentation-style theme: section navigation, article and "In this article" columns, code blocks with copy button and syntax colours, footnotes, zoomable images, featured video, light and dark mode, visitor statistics without cookies, security guard, promotions for your own products, social profiles with follower counts, built-in SEO markup. Inter for headings and text, JetBrains Mono for code (serif reading optional). No jQuery, no frameworks, one small inlined stylesheet.
+Version: 2.8.0
 Update URI: https://github.com/yoctobe/yoctowiki
 Requires at least: 6.1
 Requires PHP: 7.4
@@ -223,6 +223,17 @@ input[type=text],input[type=email],input[type=url],textarea{width:100%;font:inhe
 input[type=submit]{font:600 .9375rem var(--sans);padding:.65rem 1.25rem;color:var(--on-accent);background:var(--accent);border:0;border-radius:8px;cursor:pointer}
 .btn,.entry a.btn{display:inline-block;padding:.55rem 1.2rem;border:1px solid var(--accent);border-radius:99px;background:var(--accent);color:var(--on-accent);font:600 .9rem/1.5 var(--sans);text-decoration:none}.btn:hover{text-decoration:none;filter:brightness(1.08)}.btn-2{background:none;color:var(--accent)}
 .comments #reply-title{margin-bottom:.9rem}.comment-form label{display:block;margin-bottom:.3rem;font-size:.875rem}.comment-form [type=checkbox]{margin-right:.4rem}.comment-form-cookies-consent label{display:inline}
+/* footnotes and sources */
+.fng{white-space:nowrap}
+.entry a.fnr,.entry sup.fn a{display:inline-block;margin:0 0 0 .14rem;padding:.13rem .27rem;border-radius:4px;background:var(--panel);color:var(--link);font:600 .6875rem/1 var(--sans);text-decoration:none;vertical-align:.38em}
+.entry sup .fnr,.entry sup.fn a{vertical-align:baseline}.entry sup:has(.fnr),.entry sup.fn{font-size:1em;line-height:0;vertical-align:.38em}
+.entry a.fnr:hover,.entry sup.fn a:hover{background:var(--accent);color:var(--on-accent)}
+.entry [data-fnl],.wp-block-footnotes{font-size:.9375rem}.entry [data-fnl] li,.wp-block-footnotes li{scroll-margin-top:calc(var(--top) + 2rem);padding:.15rem .4rem;border-radius:6px}
+.entry [data-fnl] li:target,.wp-block-footnotes li:target{background:var(--panel);background:color-mix(in srgb,var(--accent) 12%,var(--bg))}
+.entry a.fnb{margin-left:.25rem;color:var(--faint);text-decoration:none;font-family:var(--sans)}.entry a.fnb:hover{color:var(--accent)}
+.fnp{position:absolute;z-index:25;width:max-content;max-width:min(24rem,calc(100vw - 1.5rem));padding:.8rem .95rem;background:var(--bg);color:var(--text);border:1px solid var(--rule);border-radius:10px;box-shadow:0 8px 28px rgba(0,12,42,.18);font:400 .875rem/1.55 var(--sans);overflow-wrap:anywhere}
+.fnp p{margin:0}.fnp a{text-decoration:underline}
+@media (max-width:640px){.fnp{position:fixed;left:.75rem;right:.75rem;bottom:.75rem;width:auto;max-width:none;max-height:50vh;overflow:auto}}
 /* formulas */
 .tex{white-space:nowrap}.tex:not([data-tex]){font-family:var(--mono);font-size:.875em;white-space:normal}.tex .katex{font-size:1.12em}
 .tex-d{display:block;margin:.9rem 0;padding:.2rem 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}.tex-d .katex-display{margin:0}p>.tex-d:last-child{margin-bottom:0}
