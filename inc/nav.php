@@ -49,14 +49,15 @@ foreach ( array( 'save_post_post', 'deleted_post', 'created_category', 'edited_c
 /** List items for one top-level category (cached). */
 function yw_nav_tree( $top ) {
 	$order = get_theme_mod( 'yw_nav_order', 'title' );
-	$key   = 'yw_nav_' . (int) $top->term_id . '_' . $order . '_' . get_option( 'yw_nav_v', '1' );
+	$key   = 'yw_nav_' . (int) $top->term_id . '_' . $order . '_' . YW_VER . '_' . get_option( 'yw_nav_v', '1' );
 	$html  = get_transient( $key );
 	if ( false !== $html ) {
 		return $html;
 	}
 	$limit = (int) apply_filters( 'yw_nav_limit', 150 );
 	$args  = array(
-		'cat'                    => (int) $top->term_id,
+		// Not 'cat': Polylang drops that one for a category without a language, and every article came back.
+		'category__in'           => array_merge( array( (int) $top->term_id ), array_map( 'intval', (array) get_term_children( $top->term_id, 'category' ) ) ),
 		'posts_per_page'         => $limit,
 		'post_status'            => 'publish',
 		'orderby'                => 'title' === $order ? 'title' : 'date',

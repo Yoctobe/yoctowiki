@@ -212,5 +212,5 @@ function yw_tex_js() {
 	if ( ! is_singular() || ! yw_has_tex( get_queried_object() ) ) {
 		return '';
 	}
-	return "var K=d.createElement('script');K.src=" . wp_json_encode( get_template_directory_uri() . '/assets/katex/katex.min.js?ver=' . YW_VER ) . ";K.onload=function(){d.querySelectorAll('.tex').forEach(function(x){var s=x.textContent;x.dataset.tex=s;try{katex.render(s,x,{displayMode:x.classList.contains('tex-d'),throwOnError:false,errorColor:'inherit',strict:false,trust:false,maxSize:20,maxExpand:300})}catch(e){x.textContent=s}})};d.head.appendChild(K);";
+	return "var K=d.createElement('script');K.src=" . wp_json_encode( get_template_directory_uri() . '/assets/katex/katex.min.js?ver=' . YW_VER ) . ";K.onload=function(){d.querySelectorAll('.tex').forEach(function(x){var s=x.textContent;x.dataset.tex=s;try{katex.render(s,x,{displayMode:x.classList.contains('tex-d'),throwOnError:false,errorColor:'inherit',strict:false,trust:false,maxSize:20,maxExpand:300})}catch(e){x.textContent=s}});var W=function(){d.querySelectorAll('.tex:not(.tex-d):not(.tex-w)').forEach(function(x){if(x.getBoundingClientRect().width>x.closest('p,li,td,th,dd,figcaption,h2,h3,h4,div').clientWidth)x.classList.add('tex-w')})};W();if(d.fonts)d.fonts.ready.then(W);addEventListener('resize',W,{passive:true})};d.head.appendChild(K);";
 }
