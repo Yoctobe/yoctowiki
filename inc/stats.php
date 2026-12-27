@@ -356,14 +356,14 @@ function yw_stats_chart( $rows, $h = 220, $small = false ) {
 	return $out . '</div></div>';
 }
 
-function yw_stats_rows_from_days( $days, $by_month = false ) {
+function yw_stats_rows_from_days( $days, $by = '' ) {
 	$rows = array();
 	foreach ( $days as $d => $v ) {
 		$t = strtotime( $d . ' 12:00 UTC' );
-		if ( $by_month ) {
-			$m = substr( $d, 0, 7 );
+		if ( $by ) {
+			$m = substr( $d, 0, 'year' === $by ? 4 : 7 );
 			if ( ! isset( $rows[ $m ] ) ) {
-				$rows[ $m ] = array( date_i18n( 'M', $t ), date_i18n( 'F Y', $t ), 0, 0 );
+				$rows[ $m ] = 'year' === $by ? array( $m, $m, 0, 0 ) : array( date_i18n( 'M', $t ), date_i18n( 'F Y', $t ), 0, 0 );
 			}
 			$rows[ $m ][2] += $v[0];
 			$rows[ $m ][3] += $v[1];
@@ -462,7 +462,7 @@ function yw_stats_screen() {
 		return;
 	}
 	// phpcs:disable WordPress.Security.NonceVerification -- reading only.
-	$ranges = array( 'today' => 'Today', '7' => '7 days', '30' => '30 days', '90' => '90 days', '365' => '12 months' );
+	$ranges = array( 'today' => 'Today', '7' => '7 days', '30' => '30 days', '90' => '90 days', '365' => '12 months', 'all' => 'All time' );
 	$range  = isset( $_GET['range'] ) ? sanitize_key( $_GET['range'] ) : '30';
 	$range  = isset( $ranges[ $range ] ) ? $range : '30';
 	$page   = isset( $_GET['p'] ) ? preg_replace( '/[^a-z0-9:_-]/', '', (string) wp_unslash( $_GET['p'] ) ) : '';
@@ -471,9 +471,14 @@ function yw_stats_screen() {
 	$today = wp_date( 'Y-m-d' );
 	$base  = strtotime( $today . ' UTC' );
 	$n     = 'today' === $range ? 1 : (int) $range;
+	if ( 'all' === $range ) {
+		global $wpdb;
+		$first = (string) $wpdb->get_var( 'SELECT MIN(day) FROM ' . yw_stats_table() . " WHERE kind = 'all'" ); // phpcs:ignore WordPress.DB
+		$n     = $first ? max( 1, (int) round( ( $base - strtotime( substr( $first, 0, 10 ) . ' UTC' ) ) / DAY_IN_SECONDS ) + 1 ) : 1;
+	}
 	$from  = gmdate( 'Y-m-d', $base - ( $n - 1 ) * DAY_IN_SECONDS );
 	$days  = yw_stats_days( $from, $today, $page );
-	$prev  = yw_stats_days( gmdate( 'Y-m-d', $base - ( 2 * $n - 1 ) * DAY_IN_SECONDS ), gmdate( 'Y-m-d', $base - $n * DAY_IN_SECONDS ), $page );
+	$prev  = 'all' === $range ? array() : yw_stats_days( gmdate( 'Y-m-d', $base - ( 2 * $n - 1 ) * DAY_IN_SECONDS ), gmdate( 'Y-m-d', $base - $n * DAY_IN_SECONDS ), $page );
 	$sum   = function ( $d, $i ) {
 		return (int) array_sum( array_column( $d, $i ) );
 	};
@@ -490,7 +495,7 @@ function yw_stats_screen() {
 			$rows[] = array( sprintf( '%02d:00', $i ), sprintf( 'Today, %02d:00 to %02d:59', $i, $i ), isset( $hours[ $i ] ) ? (int) $hours[ $i ]->n : 0, isset( $hours[ $i ] ) ? (int) $hours[ $i ]->u : 0 );
 		}
 	} else {
-		$rows = yw_stats_rows_from_days( $days, $n > 100 );
+		$rows = yw_stats_rows_from_days( $days, $n > 1100 ? 'year' : ( $n > 100 ? 'month' : '' ) );
 	}
 
 	$self = function ( $a ) {
@@ -513,7 +518,7 @@ function yw_stats_screen() {
 	if ( ! $page ) {
 		echo yw_stats_tile( 'Views per visitor', $vis ? number_format_i18n( $views / $vis, 1 ) : '–' ) . yw_stats_tile( 'On the site now', yw_stats_online() );
 	}
-	echo '</div><section class="yws-card wide"><header><h2>' . ( $n > 100 ? 'By month' : ( 'today' === $range && ! $page ? 'By hour' : 'By day' ) ) . '</h2><span class="yws-key"><i></i> Views <i class="v"></i> ' . ( $page ? 'Visits that began here' : 'Visitors' ) . '</span></header>' . yw_stats_chart( $rows ) . '</section>';
+	echo '</div><section class="yws-card wide"><header><h2>' . ( $n > 1100 ? 'By year' : ( $n > 100 ? 'By month' : ( 'today' === $range && ! $page ? 'By hour' : 'By day' ) ) ) . '</h2><span class="yws-key"><i></i> Views <i class="v"></i> ' . ( $page ? 'Visits that began here' : 'Visitors' ) . '</span></header>' . yw_stats_chart( $rows ) . '</section>';
 	if ( ! $page ) {
 		$l = $all ? 200 : 10;
 		$g = array( 'range' => $range );
@@ -658,6 +663,6 @@ add_action( 'admin_post_yw_stats_jetpack', function () {
 	}
 	add_settings_error( 'yw_stats', 'jp', $got ? sprintf( 'Daily totals of %d days were brought in from Jetpack.', $got ) : 'Jetpack gave no totals. ' . $why, $got ? 'success' : 'error' );
 	set_transient( 'settings_errors', get_settings_errors(), 30 );
-	wp_safe_redirect( admin_url( 'admin.php?page=yw-stats&range=365&settings-updated=1' ) );
+	wp_safe_redirect( admin_url( 'admin.php?page=yw-stats&range=all&settings-updated=1' ) );
 	exit;
 } );

@@ -5,7 +5,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-define( 'YW_VER', '2.7.2' );
+define( 'YW_VER', '2.7.3' );
 
 require get_template_directory() . '/inc/settings.php';
 require get_template_directory() . '/inc/security.php';

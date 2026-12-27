@@ -54,7 +54,7 @@ A fast encyclopedia-style theme for content sites.
 == Visitors ==
 * Menu "Visitors", a box on the dashboard and a small chart in the top bar: views, visitors, origins (search engines, AI
   assistants, social networks, websites, email, campaigns), pages, linking pages, countries, devices, browsers, clicks to
-  other sites. Today, 7, 30 and 90 days, 12 months, each with the period before. One page at a time by clicking its title.
+  other sites. Today, 7, 30 and 90 days, 12 months, all time, each with the period before. One page at a time by clicking its title.
 * Kept in two small tables on the site. No cookie, nothing stored in the browser, no IP address, no outside company, so it
   needs no consent banner entry and no paid plan. Works with page caches: the page reports its view after loading.
 * Not counted: known robots, and people who can write on the site. A visitor is counted once a day.
