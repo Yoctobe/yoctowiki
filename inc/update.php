@@ -29,7 +29,7 @@ add_filter( 'update_themes_github.com', function ( $update, $data, $slug ) {
 		'theme'        => $slug,
 		'version'      => $v,
 		'url'          => 'https://github.com/' . YW_REPO,
-		'package'      => apply_filters( 'yw_update_package_url', 'https://github.com/' . YW_REPO . '/archive/refs/tags/v' . $v . '.zip', $v ),
+		'package'      => apply_filters( 'yw_update_package_url', 'https://github.com/' . YW_REPO . '/archive/refs/heads/main.zip', $v ),
 		'requires'     => '6.1',
 		'requires_php' => '7.4',
 	) : $update;
@@ -39,7 +39,7 @@ add_filter( 'auto_update_theme', function ( $on, $item ) {
 	return isset( $item->theme, $item->id ) && get_template() === $item->theme && false !== strpos( (string) $item->id, YW_REPO ) ? true : $on;
 }, 10, 2 );
 
-/** GitHub names the folder after the version. Keep the folder name this site already uses. */
+/** GitHub names the folder after the branch. Keep the folder name this site already uses. */
 add_filter( 'upgrader_source_selection', function ( $source, $remote, $upgrader, $extra = array() ) {
 	global $wp_filesystem;
 	if ( is_wp_error( $source ) || empty( $extra['theme'] ) || get_template() !== $extra['theme'] ) {
@@ -47,6 +47,11 @@ add_filter( 'upgrader_source_selection', function ( $source, $remote, $upgrader,
 	}
 	if ( ! $wp_filesystem->exists( trailingslashit( $source ) . 'inc/update.php' ) ) {
 		return new WP_Error( 'yw_package', 'The package is not this theme.' );
+	}
+	// GitHub may serve the previous copy for a few minutes after a release. Wait for the new one.
+	$css = $wp_filesystem->get_contents( trailingslashit( $source ) . 'style.css' );
+	if ( $upgrader->skin instanceof Automatic_Upgrader_Skin && ( ! preg_match( '/^Version:\s*([\d.]+)/m', (string) $css, $m ) || version_compare( $m[1], YW_VER, '<=' ) ) ) {
+		return new WP_Error( 'yw_stale', 'The new version cannot be downloaded yet.' );
 	}
 	$want = trailingslashit( $remote ) . $extra['theme'];
 	if ( untrailingslashit( $source ) === $want ) {

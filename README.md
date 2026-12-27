@@ -6,12 +6,8 @@ Requires WordPress 6.1 and PHP 7.4 or newer. Licence: GPL-2.0-or-later.
 
 ## Releases update live sites
 
-Sites running this theme read the version number in `style.css` on the `main` branch once an hour. When it is higher than theirs, they install the tag `v<version>`.
+Sites running this theme read the version number in `style.css` on the `main` branch once an hour. When it is higher than theirs, they download `main` and install it.
 
-To release:
-
-1. Raise the version in **both** `style.css` (`Version:`) and `functions.php` (`YW_VER`).
-2. Push the tag `v<version>` first.
-3. Push `main`.
+To release, raise the version in **both** `style.css` (`Version:`) and `functions.php` (`YW_VER`), test, then push `main`. Do unfinished work on another branch.
 
 To make a site look straight away, open `/wp-json/yoctowiki/v1/update` on it.
