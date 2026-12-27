@@ -148,8 +148,8 @@ function yw_check_code( $file ) {
 
 function yw_check_core() {
 	require_once ABSPATH . 'wp-admin/includes/update.php';
-	$v   = yw_core_version();
-	$sum = get_core_checksums( $v, get_locale() );
+	list( $v, $pack ) = yw_core_version();
+	$sum = get_core_checksums( $v, $pack );
 	$sum = $sum ? $sum : get_core_checksums( $v, 'en_US' );
 	if ( ! $sum ) {
 		return array( array( 'warn', 'WordPress files could not be compared', 'WordPress.org gave no list for version ' . $v . '.', array() ) );
@@ -170,7 +170,7 @@ function yw_check_core() {
 	}
 	foreach ( (array) glob( ABSPATH . '*' ) as $f ) {
 		$b = basename( $f );
-		if ( is_file( $f ) && preg_match( yw_check_php_re(), $b ) && ! isset( $sum[ $b ] ) && 'wp-config.php' !== $b ) {
+		if ( is_file( $f ) && preg_match( yw_check_php_re(), $b ) && ! isset( $sum[ $b ] ) && 'wp-config.php' !== $b && ! yw_check_wordfence( $f ) ) {
 			$extra[] = $b . ( yw_check_code( $f ) ? ' (' . yw_check_code( $f ) . ')' : '' ) . ', changed ' . wp_date( 'j M Y', filemtime( $f ) );
 		}
 	}
@@ -184,9 +184,15 @@ function yw_check_core() {
 	return $out ? $out : array( array( 'ok', 'WordPress files are original', count( $sum ) . ' files compared with WordPress.org, version ' . $v . '.', array() ) );
 }
 
+/** Version and language of the package these files came from, as the files say it. */
 function yw_core_version() {
 	require ABSPATH . WPINC . '/version.php';
-	return $wp_version; // phpcs:ignore -- set by the file above.
+	return array( $wp_version, empty( $wp_local_package ) ? 'en_US' : $wp_local_package ); // phpcs:ignore -- set by the file above.
+}
+
+/** The start-up file that the Wordfence plugin puts in the main folder. It stays there when the plugin is deleted. */
+function yw_check_wordfence( $file ) {
+	return 'wordfence-waf.php' === basename( $file ) && filesize( $file ) < 1500 && ! yw_check_code( $file ) && preg_match( '#wordfence/waf/bootstrap\.php#', (string) file_get_contents( $file ) );
 }
 
 function yw_check_places() {
@@ -270,6 +276,7 @@ function yw_check_places() {
 
 function yw_check_server() {
 	$bad = array();
+	$wf  = array();
 	$cfg = is_file( ABSPATH . 'wp-config.php' ) ? ABSPATH . 'wp-config.php' : dirname( ABSPATH ) . '/wp-config.php';
 	foreach ( array( $cfg, ABSPATH . 'index.php' ) as $f ) {
 		$c = is_readable( $f ) ? yw_check_code( $f ) : '';
@@ -284,7 +291,12 @@ function yw_check_server() {
 		foreach ( array( '.htaccess', '.user.ini', 'php.ini' ) as $n ) {
 			$s = is_readable( $d . $n ) ? (string) file_get_contents( $d . $n ) : '';
 			if ( preg_match( '/auto_(?:prepend|append)_file\s*=?\s*["\']?([^\s"\']+)/i', $s, $m ) && 'none' !== strtolower( $m[1] ) ) {
-				$bad[] = str_replace( ABSPATH, '', $d . $n ) . ' – starts ' . basename( $m[1] ) . ' before every page' . ( preg_match( '/wordfence-waf|bootstrap\.php|imunify|sucuri/i', $m[1] ) ? ' (a known firewall)' : '' );
+				$t = str_replace( ABSPATH, '', $d . $n ) . ' – starts ' . basename( $m[1] ) . ' before every page';
+				if ( is_file( ABSPATH . 'wordfence-waf.php' ) && 'wordfence-waf.php' === basename( $m[1] ) && yw_check_wordfence( ABSPATH . 'wordfence-waf.php' ) ) {
+					$wf[] = $t;
+				} else {
+					$bad[] = $t;
+				}
 			}
 			if ( preg_match( '/(?:AddHandler|AddType|SetHandler)[^\n]*php[^\n]*\.(?:jpe?g|png|gif|ico|txt)/i', $s ) ) {
 				$bad[] = str_replace( ABSPATH, '', $d . $n ) . ' – runs pictures as programs';
@@ -295,6 +307,9 @@ function yw_check_server() {
 		}
 	}
 	$out = array( $bad ? array( 'bad', 'Settings to look at: ' . count( $bad ), 'Lines that intruders add to run their code on every page.', $bad ) : array( 'ok', 'Server settings look clean', 'wp-config.php, .htaccess and php settings.', array() ) );
+	if ( $wf && ! is_dir( WP_PLUGIN_DIR . '/wordfence' ) ) {
+		$out[] = array( 'warn', 'Leftovers of the Wordfence firewall', 'The plugin is gone, its start-up file is not. It does nothing now. First remove these lines, wait ten minutes, then delete wordfence-waf.php.', $wf );
+	}
 	if ( wp_parse_url( home_url(), PHP_URL_HOST ) !== wp_parse_url( site_url(), PHP_URL_HOST ) ) {
 		$out[] = array( 'warn', 'Two different site addresses', home_url() . ' and ' . site_url(), array() );
 	}
