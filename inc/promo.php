@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 function yw_promo_set( $key ) {
 	static $o = null;
 	if ( null === $o ) {
-		$o = wp_parse_args( (array) get_option( 'yw_promo', array() ), array( 'first' => 3, 'every' => 8, 'max' => 2, 'label' => '', 'utm' => 1 ) );
+		$o = wp_parse_args( (array) get_option( 'yw_promo', array() ), array( 'first' => 3, 'every' => 8, 'max' => 2, 'label' => '', 'utm' => 1, 'spin' => 1 ) );
 	}
 	return $o[ $key ];
 }
@@ -29,7 +29,20 @@ function yw_promo_places() {
 }
 
 function yw_promo_fields() {
-	return array( 'text' => '', 'url' => '', 'btn' => '', 'style' => 'card', 'color' => '#475569', 'places' => '', 'cats' => '', 'from' => '', 'to' => '', 'lang' => '' );
+	return array( 'text' => '', 'url' => '', 'btn' => '', 'style' => 'card', 'color' => '#475569', 'places' => '', 'cats' => '', 'from' => '', 'to' => '', 'lang' => '', 'art' => '' );
+}
+
+/** Ready-made artwork in assets/promo: name, logo file, colour, background tint. */
+function yw_promo_arts() {
+	return array(
+		'yoctobe'     => array( 'Yoctobe', 'yoctobe', '#475569', '#5a7dad' ),
+		'promed'      => array( 'Promed HIS', 'promed', '#42836a' ),
+		'practice'    => array( 'Practice management (Promed HIS)', 'promed', '#42836a' ),
+		'prolab'      => array( 'Prolab LIS', 'prolab', '#42836a' ),
+		'erp'         => array( 'YoctoERP', 'erp', '#475569', '#5a7dad' ),
+		'middleware'  => array( 'Yoctobe Middleware', 'yoctobe', '#475569', '#5a7dad' ),
+		'integration' => array( 'Yoctobe Integration Engine', 'yoctobe', '#475569', '#5a7dad' ),
+	);
 }
 
 function yw_promo_clean( $key, $v ) {
@@ -42,7 +55,9 @@ function yw_promo_clean( $key, $v ) {
 		case 'text':
 			return sanitize_textarea_field( (string) $v );
 		case 'style':
-			return in_array( $v, array( 'card', 'banner', 'line' ), true ) ? $v : 'card';
+			return in_array( $v, array( 'show', 'card', 'banner', 'line' ), true ) ? $v : 'card';
+		case 'art':
+			return isset( yw_promo_arts()[ $v ] ) ? $v : '';
 		case 'color':
 			$c = sanitize_hex_color( (string) $v );
 			return $c ? $c : '#475569';
@@ -62,7 +77,7 @@ function yw_promo_clean( $key, $v ) {
 add_action( 'init', function () {
 	$cap = 'edit_others_posts';
 	register_post_type( 'yw_promo', array(
-		'labels'              => array( 'name' => 'Promotions', 'singular_name' => 'Promotion', 'add_new' => 'Add promotion', 'add_new_item' => 'Add promotion', 'edit_item' => 'Edit promotion', 'new_item' => 'New promotion', 'search_items' => 'Search promotions', 'not_found' => 'No promotions yet. Add one, or load the starter promotions under Promotions > Settings.', 'featured_image' => 'Image or banner', 'set_featured_image' => 'Choose image or banner', 'remove_featured_image' => 'Remove image', 'use_featured_image' => 'Use as image' ),
+		'labels'              => array( 'name' => 'Promotions', 'singular_name' => 'Promotion', 'add_new' => 'Add promotion', 'add_new_item' => 'Add promotion', 'edit_item' => 'Edit promotion', 'new_item' => 'New promotion', 'search_items' => 'Search promotions', 'not_found' => 'No promotions yet. Add one, or load the Yoctobe promotions under Promotions > Settings.', 'featured_image' => 'Image or banner', 'set_featured_image' => 'Choose image or banner', 'remove_featured_image' => 'Remove image', 'use_featured_image' => 'Use as image' ),
 		'public'              => false,
 		'show_ui'             => true,
 		'show_in_rest'        => true,
@@ -124,7 +139,7 @@ function yw_promo_box( $post ) {
 		echo '<tr><th scope="row">' . $label . '</th><td>' . $html . ( $help ? '<p class="description">' . esc_html( $help ) . '</p>' : '' ) . '</td></tr>'; // phpcs:ignore -- built below from escaped parts.
 	};
 	echo '<p>The title above is the headline. For a picture ad, set the image in the "Image or banner" box.</p><table class="form-table" role="presentation">';
-	$styles = array( 'card' => 'Card: small image, headline, text and button', 'banner' => 'Banner: your picture, or a coloured text banner when there is no picture', 'line' => 'Text only: one short line with a link' );
+	$styles = array( 'show' => 'Showcase: logo, headline, text, button and a large product picture', 'card' => 'Card: small image, headline, text and button', 'banner' => 'Banner: your picture, or a coloured text banner when there is no picture', 'line' => 'Text only: one short line with a link' );
 	$h      = '';
 	foreach ( $styles as $k => $l ) {
 		$h .= '<label style="display:block;margin:.3em 0"><input type="radio" name="yw_style" value="' . $k . '"' . checked( $v['style'] ? $v['style'] : 'card', $k, false ) . '> ' . esc_html( $l ) . '</label>';
@@ -134,6 +149,11 @@ function yw_promo_box( $post ) {
 	$row( '<label for="yw_url">Link</label>', '<input type="url" id="yw_url" name="yw_url" class="large-text" value="' . esc_attr( $v['url'] ) . '" placeholder="https://">' );
 	$row( '<label for="yw_btn">Button text</label>', '<input type="text" id="yw_btn" name="yw_btn" class="regular-text" value="' . esc_attr( $v['btn'] ) . '" placeholder="Book a demo">' );
 	$row( '<label for="yw_color">Banner colour</label>', '<input type="color" id="yw_color" name="yw_color" value="' . esc_attr( $v['color'] ? $v['color'] : '#475569' ) . '">', 'Used by the text banner.' );
+	$h = '<select id="yw_art" name="yw_art"><option value="">None</option>';
+	foreach ( yw_promo_arts() as $k => $a ) {
+		$h .= '<option value="' . esc_attr( $k ) . '"' . selected( $v['art'], $k, false ) . '>' . esc_html( $a[0] ) . '</option>';
+	}
+	$row( '<label for="yw_art">Ready-made artwork</label>', $h . '</select>', 'Logo and product picture for the showcase style, in the language of the promotion. An image of your own replaces the picture.' );
 	$h  = '';
 	$on = explode( ',', $v['places'] );
 	foreach ( yw_promo_places() as $k => $l ) {
@@ -234,7 +254,7 @@ function yw_promos() {
 		$img         = get_post_thumbnail_id( $p->ID );
 		$banner      = 'banner' === $a['style'];
 		$alt         = $img ? trim( (string) get_post_meta( $img, '_wp_attachment_image_alt', true ) ) : '';
-		$a['img']    = $img ? wp_get_attachment_image( $img, $banner ? 'large' : 'medium', false, array( 'alt' => $banner ? ( $alt ? $alt : $p->post_title ) : '', 'loading' => 'lazy', 'decoding' => 'async', 'class' => 'pick-i', 'sizes' => $banner ? '(min-width:80em) 881px, 100vw' : '180px' ) ) : '';
+		$a['img']    = $img ? wp_get_attachment_image( $img, $banner || 'show' === $a['style'] ? 'large' : 'medium', false, array( 'alt' => $banner ? ( $alt ? $alt : $p->post_title ) : '', 'loading' => 'lazy', 'decoding' => 'async', 'class' => 'pick-i', 'sizes' => $banner ? '(min-width:80em) 881px, 100vw' : ( 'show' === $a['style'] ? '(min-width:48em) 460px, 100vw' : '180px' ) ) ) : '';
 		$all[ $p->ID ] = $a;
 	}
 	set_transient( 'yw_promos_' . YW_VER, $all, 12 * HOUR_IN_SECONDS );
@@ -280,12 +300,35 @@ function yw_promo_pick( $place = '' ) {
 		}
 	}
 	$list = $match ? $match : $any;
+	// The same product never appears twice on a page, in another size either.
+	$left = array_values( array_filter( $list, function ( $id ) use ( &$used ) {
+		$art = yw_promos()[ $id ]['art'];
+		return ! $art || ! isset( $used[ $art ] );
+	} ) );
+	$list = $left ? $left : $list;
 	if ( ! $list ) {
 		return '';
 	}
 	$id          = $list[ ( (int) get_queried_object_id() + (int) current_time( 'z' ) ) % count( $list ) ];
 	$used[ $id ] = true;
-	return yw_promo_html( $id, $place );
+	if ( yw_promos()[ $id ]['art'] ) {
+		$used[ yw_promos()[ $id ]['art'] ] = true;
+	}
+	$html = yw_promo_html( $id, $place );
+	if ( count( $list ) < 2 || ! yw_promo_set( 'spin' ) ) {
+		return $html;
+	}
+	// The page may come from a cache, so the browser takes a new one from the list on each view, before anything is drawn.
+	$more = '';
+	foreach ( array_slice( array_values( array_diff( $list, array( $id ) ) ), 0, 11 ) as $o ) {
+		$more .= '<template>' . yw_promo_html( $o, $place ) . '</template>';
+	}
+	return '<div class="spin">' . $html . $more . '<script>ywSpin(document.currentScript.parentNode)</script></div>';
+}
+
+/** Picks one of the promotions of a place at random, leaving out what the page already shows. */
+function yw_promo_js() {
+	return yw_promo_set( 'spin' ) ? "window.ywSpin=function(b){var s=ywSpin.s=ywSpin.s||{},a=[b.querySelector('.pick')].concat([].map.call(b.querySelectorAll('template'),function(t){return t.content.firstElementChild})),f=a.filter(function(e){return!s[e.dataset.k]});f=f.length?f:a;var e=f[Math.random()*f.length|0];s[e.dataset.k]=1;if(e!==a[0])b.replaceChild(document.importNode(e,true),a[0])};" : '';
 }
 
 /* ---------- Printing ---------- */
@@ -314,9 +357,28 @@ function yw_promo_html( $id, $place = '' ) {
 	$tag   = '<span class="pick-l">' . esc_html( $label ) . '</span>';
 	$title = esc_html( $p['title'] );
 	$text  = $p['text'] ? '<span class="pick-x">' . nl2br( esc_html( $p['text'] ) ) . '</span>' : '';
+	$key   = $p['art'] ? $p['art'] : $p['slug'];
 	$btn   = $p['btn'] && $url ? '<span class="pick-b">' . esc_html( $p['btn'] ) . '</span>' : '';
 	$css   = '';
-	if ( 'line' === $p['style'] ) {
+	$arts  = yw_promo_arts();
+	if ( 'show' === $p['style'] && ( $p['img'] || isset( $arts[ $p['art'] ] ) ) ) {
+		$kind = 'show';
+		$css  = ' style="--p:' . esc_attr( $p['color'] ) . '"';
+		$dir  = get_template_directory_uri() . '/assets/promo/';
+		$pic  = $p['img'];
+		$logo = '';
+		if ( isset( $arts[ $p['art'] ] ) ) {
+			$a    = $arts[ $p['art'] ];
+			$css  = isset( $a[3] ) && $a[2] === $p['color'] ? ' style="--p:' . esc_attr( $p['color'] ) . ';--t:' . esc_attr( $a[3] ) . '"' : $css;
+			$logo = '<span class="pick-g"><img src="' . esc_url( $dir . 'logo-' . $a[1] . '.svg' ) . '" alt="' . esc_attr( $a[0] ) . '" height="20" class="g-' . esc_attr( $a[1] ) . '"></span>';
+			if ( ! $pic ) {
+				$f   = $dir . $p['art'] . ( 'fr' === ( $p['lang'] ? $p['lang'] : substr( get_locale(), 0, 2 ) ) ? '-fr' : '-en' );
+				$pic = '<img src="' . esc_url( $f . '-s.webp' ) . '" srcset="' . esc_url( $f . '-s.webp' ) . ' 640w, ' . esc_url( $f . '.webp' ) . ' 1280w" sizes="(min-width:48em) 460px, 100vw" width="640" height="460" alt="" loading="lazy" decoding="async" class="pick-i">';
+			}
+		}
+		$title = preg_replace( '/(\\S+)$/u', '<em>$1</em>', $title );
+		$in    = '<div class="pick-in"><span class="pick-c">' . $tag . $logo . '<a class="pick-t"' . $href . '>' . $title . '</a>' . $text . $btn . '</span><span class="pick-v">' . $pic . '</span></div>';
+	} elseif ( 'line' === $p['style'] ) {
 		$kind = 'line';
 		$in   = $tag . '<span class="pick-x"><a' . $href . '>' . $title . '</a>' . ( $p['text'] ? ' ' . esc_html( $p['text'] ) : '' ) . '</span>';
 	} elseif ( 'banner' === $p['style'] && $p['img'] ) {
@@ -330,7 +392,7 @@ function yw_promo_html( $id, $place = '' ) {
 		$kind = 'card';
 		$in   = $p['img'] . '<span class="pick-c">' . $tag . '<a class="pick-t"' . $href . '>' . $title . '</a>' . $text . '</span>' . $btn;
 	}
-	return '<section class="pick pick-' . $kind . ( $place ? ' in-' . esc_attr( $place ) : '' ) . '"' . $css . ' aria-label="' . esc_attr( $label ) . '" data-nosnippet>' . $in . '</section>';
+	return '<section class="pick pick-' . $kind . ( $place ? ' in-' . esc_attr( $place ) : '' ) . '"' . $css . ' data-k="' . esc_attr( $key ) . '" aria-label="' . esc_attr( $label ) . '" data-nosnippet>' . $in . '</section>';
 }
 
 function yw_promo_allowed() {
@@ -411,6 +473,7 @@ add_action( 'admin_init', function () {
 			'max'   => min( 6, absint( isset( $v['max'] ) ? $v['max'] : 2 ) ),
 			'label' => sanitize_text_field( isset( $v['label'] ) ? $v['label'] : '' ),
 			'utm'   => empty( $v['utm'] ) ? 0 : 1,
+			'spin'  => empty( $v['spin'] ) ? 0 : 1,
 		);
 	} ) );
 } );
@@ -418,7 +481,7 @@ add_action( 'admin_menu', function () {
 	add_submenu_page( 'edit.php?post_type=yw_promo', 'Promotion settings', 'Settings', 'manage_options', 'yw-promo', function () {
 		echo '<div class="wrap"><h1>Promotion settings</h1>';
 		if ( isset( $_GET['made'] ) ) { // phpcs:ignore
-			echo '<div class="notice notice-success"><p>' . esc_html( sprintf( '%d starter promotions added as drafts. Open each one, check it and publish it.', absint( $_GET['made'] ) ) ) . '</p></div>'; // phpcs:ignore
+			echo '<div class="notice notice-success"><p>' . esc_html( sprintf( '%d promotions added and live.', absint( $_GET['made'] ) ) ) . '</p></div>'; // phpcs:ignore
 		}
 		settings_errors();
 		echo '<form method="post" action="options.php">';
@@ -431,37 +494,49 @@ add_action( 'admin_menu', function () {
 		$num( 'every', 'Then at least every', 3, 60, 'paragraphs' );
 		$num( 'max', 'Most per article text', 0, 6, '(0 turns promotions inside articles off)' );
 		echo '<tr><th scope="row"><label for="yw_label">Label</label></th><td><input type="text" id="yw_label" name="yw_promo[label]" value="' . esc_attr( yw_promo_set( 'label' ) ) . '" placeholder="Promotion"><p class="description">Small word shown on every promotion, so readers can tell it from the article.</p></td></tr>';
+		echo '<tr><th scope="row">Rotation</th><td><label><input type="checkbox" name="yw_promo[spin]" value="1"' . checked( (bool) yw_promo_set( 'spin' ), true, false ) . '> Show another promotion on each page view, also on cached pages. The same product never appears twice on a page.</label></td></tr>';
 		echo '<tr><th scope="row">Campaign tags</th><td><label><input type="checkbox" name="yw_promo[utm]" value="1"' . checked( (bool) yw_promo_set( 'utm' ), true, false ) . '> Add UTM tags to outside links, so your analytics show which site and promotion brought the visit</label></td></tr>';
 		echo '</table>';
 		submit_button();
-		echo '</form><h2>Starter promotions</h2><p>Adds ready-written promotions for Promed HIS, Prolab LIS, Yoctobe and BlackFlow as drafts, in ' . ( yw_langs() ? 'each language' : 'the language' ) . ' of this site.</p><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="yw_promo_starter">';
+		echo '</form><h2>Yoctobe promotions</h2><p>Adds and publishes the ready-made promotions for Yoctobe, Promed HIS, practice management, Prolab LIS, YoctoERP, the middleware and data integration, in ' . ( yw_langs() ? 'each language' : 'the language' ) . ' of this site. Those already there are left alone.</p><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="yw_promo_starter">';
 		wp_nonce_field( 'yw_promo_starter' );
-		submit_button( 'Add starter promotions', 'secondary', 'submit', false );
+		submit_button( 'Add the Yoctobe promotions', 'secondary', 'submit', false );
 		echo '</form></div>';
 	} );
 } );
 
-function yw_promo_starters( $fr = null ) {
-	$g = '#42836a';
-	$c = '#475569';
-	if ( null === $fr ) {
-		$fr = 0 === strpos( get_locale(), 'fr' );
-	}
+/** The Yoctobe set: slug, art, style, places, address, title, text, button. */
+function yw_promo_starters( $fr ) {
+	$y    = 'https://yoctobe.com/';
+	$all  = 'text,end,side,home';
+	$line = 'text';
 	if ( $fr ) {
+		$s = $y . 'fr/solutions-fr/';
 		return array(
-			array( 'Promed HIS : un hôpital, un seul système', 'Dossier patient, laboratoire, imagerie, pharmacie, rendez-vous et facturation réunis, module par module.', 'https://promedhis.com/demonstration/', 'Voir la démonstration', 'banner', $g, 'end,home' ),
-			array( 'Prolab LIS : le laboratoire, enfin connecté', 'De la réception du patient au résultat validé et signé, le patient n’est saisi qu’une seule fois.', 'https://prolablis.com/demonstration/', 'Essayer la démo', 'card', $g, 'text,side' ),
-			array( 'Connectez vos automates à votre SIL', 'Le middleware Yoctobe relie vos analyseurs en HL7, ASTM ou DICOM depuis un seul point central.', 'https://yoctobe.com/solutions/medical-instrument-middleware/', 'Découvrir le middleware', 'card', $c, 'text,side' ),
-			array( 'Vos données de santé réunies dans une seule base.', 'Découvrez l’intégration de données par Yoctobe.', 'https://yoctobe.com/solutions/healthcare-data-integration/', '', 'line', $c, 'text' ),
-			array( 'Un logiciel sur mesure pour votre activité.', 'BlackFlow le conçoit et le développe avec vous.', 'https://blackflow.co.uk/', '', 'line', $c, 'text' ),
+			array( 'yoctobe', 'yoctobe', 'show', $all, $y . 'fr/', 'Le logiciel de santé, pensé pour vous', 'Hôpital, laboratoire, automates et données : des logiciels qui travaillent ensemble, conçus à Liverpool.', 'Découvrir Yoctobe' ),
+			array( 'promed-his', 'promed', 'show', $all, 'https://promedhis.com/fr/accueil/', 'Un hôpital. Un seul système.', 'Dossier patient, laboratoire, imagerie, pharmacie, lits et facturation réunis. Vous ne prenez que les modules utiles.', 'Découvrir Promed HIS' ),
+			array( 'practice-management', 'practice', 'show', $all, $s . 'systeme-gestion-cabinet/', 'Du rendez-vous à la facture, sans ressaisie', 'Rendez-vous, salle d’attente, consultation et facturation pour les cabinets et les cliniques.', 'Voir la gestion de cabinet' ),
+			array( 'prolab-lis', 'prolab', 'show', $all, 'https://prolablis.com/', 'Le laboratoire, enfin connecté', 'De la réception au résultat signé, le patient n’est saisi qu’une seule fois.', 'Découvrir Prolab LIS' ),
+			array( 'yoctoerp', 'erp', 'show', $all, $s . 'erp-medical/', 'Chaque lot tracé, de l’achat à la livraison', 'Achats, stocks, qualité et comptabilité, préconfigurés pour la santé. Sans licence par utilisateur.', 'Découvrir YoctoERP' ),
+			array( 'middleware', 'middleware', 'show', $all, $s . 'middleware-dintegration-dispositifs-medicaux/', 'Un seul point central pour vos automates', 'HL7, ASTM, DICOM ou simple fichier : les résultats arrivent dans votre SIL sans ressaisie.', 'Découvrir le middleware' ),
+			array( 'data-integration', 'integration', 'show', $all, $s . 'integration-donnees-sante/', 'Des données dispersées, une seule base', 'Le moteur d’intégration collecte fichiers, API et bases, puis vérifie, nettoie et livre.', 'Découvrir l’intégration' ),
+			array( 'lis-line', 'prolab', 'line', $line, $s . 'systeme-information-laboratoire/', 'Vous choisissez un système d’information de laboratoire ?', 'Voyez ce que couvre Prolab LIS, de la demande au compte rendu signé.', '' ),
+			array( 'middleware-line', 'middleware', 'line', $line, $s . 'middleware-dintegration-dispositifs-medicaux/', 'Votre automate est-il déjà dans notre bibliothèque ?', 'Plus de 300 instruments, avec le middleware Yoctobe.', '' ),
+			array( 'data-line', 'integration', 'line', $line, $s . 'integration-donnees-sante/', 'HL7, FHIR et DICOM au même endroit.', 'Comment Yoctobe relie les systèmes de santé.', '' ),
 		);
 	}
+	$s = $y . 'solutions/';
 	return array(
-		array( 'Promed HIS: one system for the whole hospital', 'Patient records, laboratory, imaging, pharmacy, appointments and billing together. Use only the modules you need.', 'https://promedhis.com/demonstration/', 'See the demo', 'banner', $g, 'end,home' ),
-		array( 'Prolab LIS: the connected laboratory', 'From reception to the signed result, each patient is typed only once.', 'https://prolablis.com/demonstration/', 'Try the demo', 'card', $g, 'text,side' ),
-		array( 'Connect your analysers to your LIS', 'Yoctobe middleware links lab instruments over HL7, ASTM or DICOM from one central hub.', 'https://yoctobe.com/solutions/medical-instrument-middleware/', 'See the middleware', 'card', $c, 'text,side' ),
-		array( 'Bring your healthcare data into one database.', 'See how Yoctobe handles data integration.', 'https://yoctobe.com/solutions/healthcare-data-integration/', '', 'line', $c, 'text' ),
-		array( 'Need custom software?', 'BlackFlow designs and builds it with you.', 'https://blackflow.co.uk/', '', 'line', $c, 'text' ),
+		array( 'yoctobe', 'yoctobe', 'show', $all, $y, 'Empowering Connected Healthcare', 'Hospital, laboratory, device and data software that works together, built in Liverpool.', 'Discover Yoctobe' ),
+		array( 'promed-his', 'promed', 'show', $all, 'https://promedhis.com/', 'Empowering Connected Hospitals', 'Patient records, laboratory, imaging, pharmacy, beds and billing together. Use only the modules you need.', 'See Promed HIS' ),
+		array( 'practice-management', 'practice', 'show', $all, $s . 'practice-management/', 'From booking to invoice, typed once', 'Appointments, waiting room, consultation and billing for practices and clinics.', 'See practice management' ),
+		array( 'prolab-lis', 'prolab', 'show', $all, $s . 'laboratory-information/', 'Empowering Connected Laboratories', 'From reception to the signed result, each patient is typed only once.', 'See Prolab LIS' ),
+		array( 'yoctoerp', 'erp', 'show', $all, $s . 'medical-erp/', 'Every lot traced, from purchase to delivery', 'Purchasing, stock, quality and accounting, set up for healthcare. No per-user licences.', 'See YoctoERP' ),
+		array( 'middleware', 'middleware', 'show', $all, $s . 'medical-instrument-middleware/', 'One hub for every analyser', 'HL7, ASTM, DICOM or a simple file: clean results reach your LIS without retyping.', 'See the middleware' ),
+		array( 'data-integration', 'integration', 'show', $all, $s . 'healthcare-data-integration/', 'Scattered data, one database', 'The integration engine collects from files, APIs and databases, then checks, cleans and delivers.', 'See data integration' ),
+		array( 'lis-line', 'prolab', 'line', $line, $s . 'laboratory-information/', 'Choosing a laboratory information system?', 'See what Prolab LIS covers, from order to signed report.', '' ),
+		array( 'middleware-line', 'middleware', 'line', $line, $s . 'medical-instrument-middleware/', 'Is your analyser already in our library?', 'More than 300 instruments, with Yoctobe middleware.', '' ),
+		array( 'data-line', 'integration', 'line', $line, $s . 'healthcare-data-integration/', 'HL7, FHIR and DICOM in one place.', 'How Yoctobe connects healthcare systems.', '' ),
 	);
 }
 
@@ -472,16 +547,23 @@ add_action( 'admin_post_yw_promo_starter', function () {
 	$n    = 0;
 	$sets = array_intersect( array( 'fr', 'en' ), array_keys( yw_langs() ) );
 	foreach ( $sets ? $sets : array( '' ) as $lang ) {
-		foreach ( yw_promo_starters( $lang ? 'fr' === $lang : null ) as $s ) {
-			$id = wp_insert_post( wp_slash( array( 'post_type' => 'yw_promo', 'post_status' => 'draft', 'post_title' => $s[0], 'post_name' => sanitize_title( $s[0] ) ) ) );
+		$fr = $lang ? 'fr' === $lang : 0 === strpos( get_locale(), 'fr' );
+		foreach ( yw_promo_starters( $fr ) as $s ) {
+			$slug = $s[0] . ( $fr ? '-fr' : '-en' );
+			if ( get_posts( array( 'post_type' => 'yw_promo', 'name' => $slug, 'post_status' => 'any', 'fields' => 'ids', 'posts_per_page' => 1 ) ) ) {
+				continue; // Already there: whatever was changed by hand stays.
+			}
+			$a  = yw_promo_arts()[ $s[1] ];
+			$id = wp_insert_post( wp_slash( array( 'post_type' => 'yw_promo', 'post_status' => 'publish', 'post_title' => $s[5], 'post_name' => $slug ) ) );
 			if ( $id ) {
-				foreach ( array( 'text' => $s[1], 'url' => $s[2], 'btn' => $s[3], 'style' => $s[4], 'color' => $s[5], 'places' => $s[6], 'lang' => $lang ) as $k => $v ) {
+				foreach ( array( 'art' => $s[1], 'style' => $s[2], 'places' => $s[3], 'url' => $s[4], 'text' => $s[6], 'btn' => $s[7], 'color' => $a[2], 'lang' => $lang ) as $k => $v ) {
 					update_post_meta( $id, 'yw_' . $k, wp_slash( $v ) );
 				}
 				++$n;
 			}
 		}
 	}
+	yw_promo_flush();
 	wp_safe_redirect( admin_url( 'edit.php?post_type=yw_promo&page=yw-promo&made=' . $n ) );
 	exit;
 } );

@@ -56,10 +56,12 @@ else :
 endif;
 
 if ( have_posts() ) {
+	echo '<div class="items">';
 	while ( have_posts() ) {
 		the_post();
 		yw_item();
 	}
+	echo '</div>';
 	yw_pagination();
 } else {
 	echo '<p><strong>' . esc_html( yw_t( 'Nothing found' ) ) . '.</strong> ' . esc_html( yw_t( 'Try another search.' ) ) . '</p>';

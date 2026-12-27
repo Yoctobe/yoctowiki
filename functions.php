@@ -5,7 +5,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-define( 'YW_VER', '2.5.2' );
+define( 'YW_VER', '2.6.0' );
 
 require get_template_directory() . '/inc/settings.php';
 require get_template_directory() . '/inc/security.php';
@@ -58,7 +58,7 @@ add_action( 'wp_head', function () {
 	}
 	echo '<style id="yw-css">' . $css . yw_preset_css() . '</style>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput
 	// Apply the saved colour mode before first paint (no flash).
-	echo "<script>try{var t=localStorage.getItem('yw-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>\n";
+	echo "<script>try{var t=localStorage.getItem('yw-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}" . yw_promo_js() . "</script>\n";
 }, 5 );
 
 /**
@@ -98,7 +98,7 @@ add_action( 'wp_footer', function () {
 			. "function zo(i){var a=i.closest('a'),u=i.currentSrc||i.src,w=0;if(a&&R.test(a.href))u=a.href;else(i.getAttribute('srcset')||'').split(',').forEach(function(x){x=x.trim().split(/\\s+/);var n=parseInt(x[1])||0;if(n>w){w=n;u=x[0]}});"
 			. "if(!Z){Z=d.createElement('dialog');Z.className='zoom';Z.innerHTML='<img alt=\"\"><p></p><button type=\"button\" aria-label=\"'+L[1]+'\">×</button>';d.body.appendChild(Z);Z.onclick=function(e){if(e.target.tagName=='IMG')Z.classList.toggle('full');else Z.close()};Z.addEventListener('close',function(){Z.classList.remove('full')})}"
 			. "var f=i.closest('figure'),c=f&&f.querySelector('figcaption'),g=Z.firstChild;g.src=u;g.alt=i.alt;Z.children[1].textContent=c?c.textContent:i.dataset.n?'':i.alt;Z.showModal()}"
-			. "if(window.HTMLDialogElement){d.querySelectorAll('.entry img').forEach(function(i){var a=i.closest('a');if(i.closest('.video')||i.width<120||(a&&!R.test(a.href)))return;i.classList.add('z');i.tabIndex=0;i.setAttribute('role','button');i.setAttribute('aria-label',L[0]+(i.alt?': '+i.alt:''));if(!i.alt){i.alt=L[0];i.dataset.n=1}});"
+			. "if(window.HTMLDialogElement){d.querySelectorAll('.entry img').forEach(function(i){var a=i.closest('a');if(i.closest('.video,.pick')||i.width<120||(a&&!R.test(a.href)))return;i.classList.add('z');i.tabIndex=0;i.setAttribute('role','button');i.setAttribute('aria-label',L[0]+(i.alt?': '+i.alt:''));if(!i.alt){i.alt=L[0];i.dataset.n=1}});"
 			. "d.addEventListener('click',function(e){var i=e.target.closest('img.z');if(i){e.preventDefault();zo(i)}});"
 			. "d.addEventListener('keydown',function(e){if(e.key=='Enter'&&e.target.matches('img.z'))zo(e.target)})}";
 	}

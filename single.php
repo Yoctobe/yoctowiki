@@ -48,7 +48,7 @@ while ( have_posts() ) :
 	<?php
 	$yw_cats = wp_get_post_categories( get_the_ID() );
 	if ( $yw_cats ) :
-		$yw_rel = new WP_Query( array( 'category__in' => $yw_cats, 'post__not_in' => array( get_the_ID() ), 'posts_per_page' => 5, 'no_found_rows' => true, 'ignore_sticky_posts' => true, 'update_post_meta_cache' => false, 'update_post_term_cache' => false ) );
+		$yw_rel = new WP_Query( array( 'category__in' => $yw_cats, 'post__not_in' => array( get_the_ID() ), 'posts_per_page' => 6, 'no_found_rows' => true, 'ignore_sticky_posts' => true, 'update_post_meta_cache' => false, 'update_post_term_cache' => false ) );
 		if ( $yw_rel->have_posts() ) :
 			?>
 <section class="related"><h2><?php echo esc_html( yw_t( 'Related articles' ) ); ?></h2><ul>
