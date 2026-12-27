@@ -113,7 +113,8 @@ A fast encyclopedia-style theme for content sites.
 * VideoObject JSON-LD for posts with a featured video.
 
 == Updates ==
-* The theme updates itself from github.com/Yoctobe/yoctowiki, usually within the hour after a release.
+* The theme updates itself from github.com/Yoctobe/yoctowiki, usually within the hour after a release, and then
+  clears the page cache (LiteSpeed, WP Fastest Cache, WP Rocket, W3 Total Cache, WP Super Cache, SiteGround).
 * A page or image that was deleted no longer leaves an empty logo or a dead menu link.
 * With Yoast, articles without a written description get one from their summary or first lines.
 

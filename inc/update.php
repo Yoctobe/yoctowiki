@@ -126,3 +126,17 @@ add_action( 'rest_api_init', function () {
 		},
 	) );
 } );
+
+/** After an update, pages kept by a page cache still hold the old theme. Clear them once. */
+add_action( 'wp_loaded', function () {
+	if ( YW_VER === get_option( 'yw_ver' ) || wp_installing() ) {
+		return;
+	}
+	update_option( 'yw_ver', YW_VER, true );
+	do_action( 'litespeed_purge_all' );
+	foreach ( array( 'wpfc_clear_all_cache' => array( true ), 'rocket_clean_domain' => array(), 'w3tc_flush_all' => array(), 'wp_cache_clear_cache' => array(), 'sg_cachepress_purge_cache' => array() ) as $f => $args ) {
+		if ( function_exists( $f ) ) {
+			call_user_func_array( $f, $args );
+		}
+	}
+} );
