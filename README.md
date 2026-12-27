@@ -1,1 +1,17 @@
-# yoctowiki
+# Yoctowiki
+
+A fast documentation-style WordPress theme by [Yoctobe](https://yoctobe.com): section navigation, "In this article" contents, code blocks with a copy button, zoomable images, featured video, light and dark mode, promotions for your own products, social profiles with follower counts, and built-in SEO markup. Works with Polylang and Yoast SEO.
+
+Requires WordPress 6.1 and PHP 7.4 or newer. Licence: GPL-2.0-or-later.
+
+## Releases update live sites
+
+Sites running this theme read the version number in `style.css` on the `main` branch once an hour. When it is higher than theirs, they install the tag `v<version>`.
+
+To release:
+
+1. Raise the version in **both** `style.css` (`Version:`) and `functions.php` (`YW_VER`).
+2. Push the tag `v<version>` first.
+3. Push `main`.
+
+To make a site look straight away, open `/wp-json/yoctowiki/v1/update` on it.
