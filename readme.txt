@@ -118,6 +118,9 @@ A fast encyclopedia-style theme for content sites.
 * A language button appears in the top bar when there are two or more languages. It leads to the same article when that is
   translated, else to the home page of that language. Turn it off in Appearance > Customize > Yoctowiki.
 * Each promotion can be for one language or for all. Topics ticked in one language also count in the others.
+* Topics have two abilities for an administrator's assistant (WordPress 7.1 or later): yoctowiki/topics reads every category with
+  its language and translations, yoctowiki/topics-save renames, describes, translates or merges them. An old address keeps working.
+* The home page can have a search description in each language, and "Page not found" follows the language.
 
 == Widget areas ==
 * Right column, After the article, Home page, Footer.

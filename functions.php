@@ -5,7 +5,7 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
-define( 'YW_VER', '2.9.0' );
+define( 'YW_VER', '2.10.0' );
 
 require get_template_directory() . '/inc/settings.php';
 require get_template_directory() . '/inc/security.php';
@@ -17,6 +17,7 @@ require get_template_directory() . '/inc/update.php';
 require get_template_directory() . '/inc/i18n.php';
 require get_template_directory() . '/inc/presets.php';
 require get_template_directory() . '/inc/lang.php';
+require get_template_directory() . '/inc/topics.php';
 require get_template_directory() . '/inc/toc.php';
 require get_template_directory() . '/inc/nav.php';
 require get_template_directory() . '/inc/math.php';
