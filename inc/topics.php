@@ -26,7 +26,7 @@ function yw_topics_read() {
 			'link'         => (string) get_category_link( $t ),
 		);
 	}
-	return array( 'default' => (int) get_option( 'default_category' ), 'languages' => array_keys( yw_langs() ), 'home' => (object) get_option( 'yw_home_desc', array() ), 'moved' => (object) get_option( 'yw_topic_moved', array() ), 'topics' => $out );
+	return array( 'default' => (int) get_option( 'default_category' ), 'languages' => array_keys( yw_langs() ), 'home' => (object) get_option( 'yw_home_desc', array() ), 'tagline' => (object) get_option( 'yw_tagline', array() ), 'moved' => (object) get_option( 'yw_topic_moved', array() ), 'topics' => $out );
 }
 
 /** Remember that an old address belongs to a topic. */
@@ -140,6 +140,9 @@ function yw_topics_write( $in ) {
 	if ( isset( $in['home'] ) ) {
 		update_option( 'yw_home_desc', array_filter( array_map( 'sanitize_textarea_field', array_intersect_key( (array) $in['home'], yw_langs() ) ) ) );
 	}
+	if ( isset( $in['tagline'] ) ) {
+		update_option( 'yw_tagline', array_filter( array_map( 'sanitize_text_field', array_intersect_key( (array) $in['tagline'], yw_langs() ) ) ) );
+	}
 	return array( 'results' => $out, 'now' => yw_topics_read() );
 }
 
@@ -163,13 +166,14 @@ add_action( 'wp_abilities_api_init', function () {
 	) );
 	wp_register_ability( 'yoctowiki/topics-save', array(
 		'label'               => 'Save topics',
-		'description'         => 'Changes categories: name, description, slug, parent, lang and translations ({en: id, fr: id}). Without an id it adds one. merge_into moves the articles to another category and deletes this one. A changed or merged address keeps working. home sets the home page description of each language ({en: text, fr: text}). articles sets the language of articles ({id: fr}) and moves each to the same topics in that language.',
+		'description'         => 'Changes categories: name, description, slug, parent, lang and translations ({en: id, fr: id}). Without an id it adds one. merge_into moves the articles to another category and deletes this one. A changed or merged address keeps working. home sets the home page description of each language ({en: text, fr: text}), and tagline the line under the site name. articles sets the language of articles ({id: fr}) and moves each to the same topics in that language.',
 		'category'            => 'yoctowiki',
 		'input_schema'        => array(
 			'type'       => 'object',
 			'properties' => array(
 				'topics' => array( 'type' => 'array', 'maxItems' => 60, 'items' => array( 'type' => 'object' ) ),
 				'home'   => array( 'type' => 'object' ),
+				'tagline' => array( 'type' => 'object' ),
 				'articles' => array( 'type' => 'object' ),
 			),
 		),
@@ -215,3 +219,13 @@ function yw_404_title( $t ) {
 }
 add_filter( 'wpseo_title', 'yw_404_title', 20 );
 add_filter( 'wpseo_opengraph_title', 'yw_404_title', 20 );
+
+/* The site's tagline in the reader's language. The one in Settings stays the one the dashboard shows. */
+add_filter( 'option_blogdescription', function ( $d ) {
+	if ( is_admin() || wp_doing_cron() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+		return $d;
+	}
+	$all = (array) get_option( 'yw_tagline', array() );
+	$l   = $all ? yw_lang() : '';
+	return $l && ! empty( $all[ $l ] ) ? $all[ $l ] : $d;
+} );

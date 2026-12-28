@@ -120,7 +120,7 @@ A fast encyclopedia-style theme for content sites.
 * Each promotion can be for one language or for all. Topics ticked in one language also count in the others.
 * Topics have two abilities for an administrator's assistant (WordPress 7.1 or later): yoctowiki/topics reads every category with
   its language and translations, yoctowiki/topics-save renames, describes, translates or merges them. An old address keeps working.
-* The home page can have a search description in each language, and "Page not found" follows the language.
+* The home page can have a search description and a tagline in each language, and "Page not found" follows the language.
 
 == Widget areas ==
 * Right column, After the article, Home page, Footer.
