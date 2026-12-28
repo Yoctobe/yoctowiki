@@ -122,6 +122,21 @@ function yw_topics_write( $in ) {
 		$r     = yw_topic_save( $t );
 		$out[] = is_wp_error( $r ) ? array( 'row' => $i, 'error' => $r->get_error_message() ) : array( 'row' => $i, 'id' => $r );
 	}
+	foreach ( isset( $in['articles'] ) && function_exists( 'pll_set_post_language' ) ? (array) $in['articles'] : array() as $p => $l ) {
+		$p = (int) $p;
+		if ( ! get_post( $p ) || ! in_array( $l, array_keys( yw_langs() ), true ) ) {
+			$out[] = array( 'article' => $p, 'error' => 'No such article or language.' );
+			continue;
+		}
+		$c = array();
+		foreach ( wp_get_post_categories( $p ) as $x ) {
+			$t   = pll_get_term_language( $x ) === $l ? $x : (int) pll_get_term( $x, $l );
+			$c[] = $t ? $t : (int) pll_get_term( (int) get_option( 'default_category' ), $l );
+		}
+		pll_set_post_language( $p, $l );
+		wp_set_post_categories( $p, array_values( array_unique( array_filter( $c ) ) ) );
+		$out[] = array( 'article' => $p, 'link' => get_permalink( $p ) );
+	}
 	if ( isset( $in['home'] ) ) {
 		update_option( 'yw_home_desc', array_filter( array_map( 'sanitize_textarea_field', array_intersect_key( (array) $in['home'], yw_langs() ) ) ) );
 	}
@@ -148,13 +163,14 @@ add_action( 'wp_abilities_api_init', function () {
 	) );
 	wp_register_ability( 'yoctowiki/topics-save', array(
 		'label'               => 'Save topics',
-		'description'         => 'Changes categories: name, description, slug, parent, lang and translations ({en: id, fr: id}). Without an id it adds one. merge_into moves the articles to another category and deletes this one. A changed or merged address keeps working. home sets the home page description of each language ({en: text, fr: text}).',
+		'description'         => 'Changes categories: name, description, slug, parent, lang and translations ({en: id, fr: id}). Without an id it adds one. merge_into moves the articles to another category and deletes this one. A changed or merged address keeps working. home sets the home page description of each language ({en: text, fr: text}). articles sets the language of articles ({id: fr}) and moves each to the same topics in that language.',
 		'category'            => 'yoctowiki',
 		'input_schema'        => array(
 			'type'       => 'object',
 			'properties' => array(
 				'topics' => array( 'type' => 'array', 'maxItems' => 60, 'items' => array( 'type' => 'object' ) ),
 				'home'   => array( 'type' => 'object' ),
+				'articles' => array( 'type' => 'object' ),
 			),
 		),
 		'output_schema'       => array( 'type' => 'object' ),
